@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#0b7285">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="换件排版">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest-work.json">
+<title>换件记录 · 整页排版</title>
+<style>
+/* ===== 换件记录 · 整页排版 ===== */
+:root{
+  --teal:#0b7285; --teal-d:#095a68; --teal-l:#e7f4f6;
+  --bg:#eef1f4; --card:#fff; --line:#dbe2e8;
+  --ink:#1f2a33; --muted:#6b7785;
+  --green:#2b8a3e; --green-l:#e9f7ed; --red:#c92a2a;
+  --orange:#e8590c; --amber:#b7791f; --amber-l:#fff8e1;
+  --r:14px; --shadow:0 1px 3px rgba(16,40,60,.06),0 6px 18px rgba(16,40,60,.05);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-text-size-adjust:100%;padding-bottom:44px;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;transition:.15s}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+button.small{padding:5px 9px;font-size:13px;border-radius:8px}
+button.danger{color:var(--red);border-color:#f0c9c9;background:#fff}
+input[type=text],select,textarea{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;min-width:0}
+input[type=text]:focus,select:focus,textarea:focus{outline:2px solid rgba(11,114,133,.22);border-color:var(--teal)}
+textarea{resize:vertical;line-height:1.6}
+[hidden]{display:none !important}
+
+header.top{
+  position:sticky;top:0;z-index:30;background:linear-gradient(135deg,var(--teal),var(--teal-d));
+  color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(0,0,0,.14);
+}
+header.top .brand{flex:1;min-width:0}
+header.top .brand b{display:block;font-size:16px;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top .brand span{display:block;font-size:11px;opacity:.8;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top button{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.28);color:#fff;padding:6px 10px;font-size:13px;border-radius:9px}
+main{max-width:840px;margin:0 auto;padding:12px}
+
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin:0 0 12px}
+.card>h2{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:15px;font-weight:700;flex-wrap:wrap}
+.card>h2 .step{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--teal);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.card>h2 .sub{font-weight:400;font-size:12px;color:var(--muted);margin-left:auto;text-align:right}
+.hint{font-size:12px;color:var(--muted);line-height:1.6}
+.hint b{color:var(--ink)}
+.hint .k{color:var(--teal);font-weight:600}
+
+.catbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.catbar label{font-size:13px;color:var(--muted);flex:0 0 auto}
+.catbar input{flex:1 1 170px;min-width:130px;font-weight:700;color:var(--teal-d)}
+.catbar .switch{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;width:100%}
+.catbar .switch button{font-size:12px;padding:4px 10px;border-radius:14px;background:#f2f6f7;border-color:#dce7ea;color:#37535a}
+.catbar .switch button.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+
+textarea.io{width:100%;min-height:110px;font-size:14px;background:#fbfcfd}
+.bar{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap;align-items:center}
+.bar .spacer{flex:1}
+.msg{font-size:12px;color:var(--muted)}
+.msg.err{color:var(--red)}
+.msg.ok{color:var(--green)}
+
+.summary{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{font-size:12px;background:#f2f6f7;border:1px solid #dce7ea;border-radius:14px;padding:3px 10px;color:#37535a;white-space:nowrap}
+.chip b{color:var(--teal-d)}
+.chip.warn{background:var(--amber-l);border-color:#f0dfa8;color:#8a6516}
+.chip.green{background:var(--green-l);border-color:#cbe8d2;color:#1f6b31}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.filters select,.filters input{padding:6px 9px;font-size:13px}
+.filters input{flex:0 1 110px}
+
+#recs{display:flex;flex-direction:column;gap:7px}
+.rec{border:1px solid var(--line);border-radius:10px;padding:7px 8px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;background:#fff;max-width:100%}
+.rec.off{background:#fafbfc;opacity:.5}
+.rec .r1{display:flex;gap:6px;align-items:center;min-width:0}
+.rec .r1 .code{flex:0 0 62px;width:62px;text-align:center;font-weight:700;color:var(--teal-d);letter-spacing:.5px}
+.rec .r1 .date{flex:1 1 0;width:100%;min-width:0;font-size:14px}
+.rec .r1 .del{flex:0 0 auto;padding:2px 8px;font-size:12px;border-radius:7px;color:var(--red);border-color:#f0d5d5;line-height:1.5}
+.rec .r2{display:flex;gap:6px;align-items:center;min-width:0}
+.rec .work{flex:1 1 0;width:100%;min-width:0;font-size:14px;background:#fbfcfd}
+.rec .person{flex:0 0 84px;width:84px;min-width:0;font-size:14px}
+.badge{flex:0 0 auto;font-size:11px;padding:1px 6px;border-radius:9px;white-space:nowrap;line-height:1.6}
+@media (min-width:520px){
+  .rec .r1 .code{flex:0 0 76px;width:76px}
+  .rec .r2 .person{flex:0 0 110px;width:110px}
+}
+.badge.old{background:#eef1f4;color:#5a6673}
+.badge.new{background:var(--green-l);color:#1f6b31;border:1px solid #cbe8d2}
+.badge.gray{background:#fbeaea;color:#9b2c2c;border:1px solid #f2cccc}
+.rec input.warn{border-color:#e0b341;background:#fffbea}
+.rec.dup{display:none}
+
+.outbox{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.outbox .oh{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f6f9fa;border-bottom:1px solid var(--line);flex-wrap:wrap;font-size:13px}
+.outbox .oh b{font-size:13px}
+.outbox .oh .tagn{font-size:11px;color:var(--muted)}
+.outbox .ob{padding:0}
+#pagePre{margin:0;padding:10px;max-height:280px;overflow:auto;font:12px/1.7 Consolas,"Courier New",monospace;white-space:pre;background:#fff;color:#24323d}
+#pagePre .ln{color:#9aa5b1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.seg button{border:0;border-radius:0;padding:6px 12px;font-size:13px;background:#fff;color:#4a5a66}
+.seg button.on{background:var(--teal);color:#fff;font-weight:600}
+.outacts{display:flex;gap:8px;flex-wrap:wrap}
+.outacts .primary{flex:1 1 210px}
+.warnbox{background:var(--amber-l);border:1px solid #f0dfa8;color:#7a5a12;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.6;margin-top:8px}
+.warnbox b{color:#8a6516}
+
+.modal{position:fixed;inset:0;z-index:100;background:rgba(15,25,35,.45);display:flex;align-items:flex-end;justify-content:center}
+.modal .sheet{background:#fff;width:100%;max-width:640px;max-height:86vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px;box-shadow:0 -8px 30px rgba(0,0,0,.2)}
+@media(min-width:700px){.modal{align-items:center}.modal .sheet{border-radius:16px}}
+.modal h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center}
+.modal h3 .x{margin-left:auto;padding:2px 8px;font-size:13px;border-radius:8px}
+.modal .foot{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.modal .foot .spacer{flex:1}
+.help p{margin:0 0 8px;font-size:14px;line-height:1.65}
+.help ol{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.8}
+.help code{background:#eef1f4;padding:1px 5px;border-radius:4px;font-size:13px}
+.help .ex{background:#f7f9fa;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:12px/1.6 Consolas,monospace;white-space:pre-wrap;margin:0 0 10px;color:#3a4a55}
+
+#toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);background:rgba(25,35,45,.94);color:#fff;padding:10px 16px;border-radius:22px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:86vw;text-align:center;line-height:1.45}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+#copySrc{position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none}
+
+@media (min-width:700px){
+  .rec{grid-template-columns:minmax(0,1fr);padding:6px 9px}
+  .rec .r1{width:100%}
+}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <b>换件记录 · 整页排版</b>
+    <span>粘进来 → 自动拆成 车号/日期/工作/人名 → 整页粘回 WPS 表格</span>
+  </div>
+  <button id="helpBtn">怎么用</button>
+</header>
+
+<main>
+  <!-- ⓪ 分类 -->
+  <section class="card">
+    <h2><span class="step">0</span>做哪个分类<span class="sub" id="curCatSub">一张表一次，做完换下一张</span></h2>
+    <div class="catbar">
+      <label for="catInput">分类</label>
+      <input id="catInput" type="text" placeholder="如：电磁针组件" autocomplete="off">
+      <div class="switch" id="catSwitch"></div>
+    </div>
+    <div class="hint" style="margin-top:8px">就是 WPS 表格底下那几个页签名。<b>一个分类做完、复制好，再切下一个分类</b>。</div>
+  </section>
+
+  <!-- ① 现有表格 -->
+  <section class="card" id="importCard">
+    <h2><span class="step">1</span>导入现有表格<span class="sub" id="curCat"></span></h2>
+    <div class="hint" style="margin-bottom:8px">在 WPS 里打开这页，<b>点列标 B 选中整列 → 复制</b>，粘到这里（也可以选中 A、B 两列一起复制）。<b>第一次用导一次</b>，以后只要导新记录。</div>
+    <textarea id="existingTxt" class="io" spellcheck="false" placeholder="1	磁针弹簧1  孙强  2026.8.31整套换电磁针2套&#10;2	2026.8.31整套更换电磁针2套 闫鹏&#10;3	2026.8.28换电磁针衬套，王辉&#10;…（B 列整列，或 A+B 两列）"></textarea>
+    <div class="bar">
+      <button class="primary" id="importBtn">读入现有表格</button>
+      <button id="existingClear">清空</button>
+      <button class="small" id="demoBtn">看示例</button>
+      <span class="spacer"></span>
+      <span class="msg" id="existingMsg"></span>
+    </div>
+  </section>
+
+  <!-- ② 新记录 -->
+  <section class="card" id="newCard">
+    <h2><span class="step">2</span>粘新记录<span class="sub">大家发来的、WPS格式的、随便一行一条</span></h2>
+    <textarea id="newTxt" class="io" spellcheck="false" placeholder="带车号（推荐）：&#10;3	2026.12.5换电磁针两套 王辉&#10;212	2026.12.6整套更换电磁针2套 闫鹏&#10;&#10;不带车号也行（之后再补）：&#10;2026.12.5换电磁针衬套，孙强&#10;12.7整套更换电磁针2套 张宪彬"></textarea>
+    <div class="bar">
+      <button class="primary" id="newBtn">解析并加入</button>
+      <button id="newClear">清空</button>
+      <span class="spacer"></span>
+      <span class="msg" id="newMsg"></span>
+    </div>
+    <div class="hint" style="margin-top:8px">一行一条。<b>车号</b>可以是一行开头的数字（后面接 Tab 或两个以上空格）；日期、工作、人名乱序也没关系，工具自己拆。</div>
+  </section>
+
+  <!-- ③ 核对 -->
+  <section class="card" id="dataCard">
+    <h2><span class="step">3</span>核对修改<span class="sub">改完下面预览自动更新</span></h2>
+    <div class="summary" id="summary"></div>
+    <div class="filters">
+      <select id="filterSel">
+        <option value="all">全部记录</option>
+        <option value="new">只看新加的</option>
+        <option value="old">只看原有的</option>
+        <option value="nocode">只看没车号的</option>
+      </select>
+      <input id="searchInput" type="text" inputmode="numeric" placeholder="搜车号">
+      <span class="spacer" style="flex:1"></span>
+      <button class="small" id="addRecBtn">＋ 加一条</button>
+      <button class="small danger" id="clearCatBtn">清空本分类</button>
+    </div>
+    <div id="recs"></div>
+  </section>
+
+  <!-- ④ 输出 -->
+  <section class="card" id="outCard">
+    <h2><span class="step">4</span>复制整页<span class="sub" id="outCount"></span></h2>
+    <div class="outbox">
+      <div class="oh">
+        <div class="seg" id="outTabs">
+          <button data-mode="page" class="on">B 列整页</button>
+          <button data-mode="four">四列整页</button>
+          <button data-mode="text">文字版</button>
+        </div>
+        <span class="tagn" id="outNote"></span>
+      </div>
+      <div class="ob"><pre id="pagePre"></pre></div>
+    </div>
+    <div class="warnbox" id="outWarn" hidden></div>
+    <div class="bar" style="margin-top:10px">
+      <button class="primary" id="copyPageBtn">复制整页</button>
+      <button id="downloadBtn">下载 .txt</button>
+    </div>
+    <div class="hint" style="margin-top:9px">
+      复制后回 WPS：<b>点 B2 单元格 → 粘贴</b>，1~322 行整页就对上了（A 列车号不会动）。
+      新记录会自动<b>接在</b>每个车号已有内容的后面。
+    </div>
+  </section>
+
+  <div class="hint" style="text-align:center;color:#9aa5b1;font-size:12px;margin:4px 0 10px">
+    数据只存在这台设备上（localStorage），不联网不上传；换设备/清浏览器数据前先「下载 .txt」备份。
+  </div>
+</main>
+
+<div id="toast"></div>
+<textarea id="copySrc" readonly aria-hidden="true"></textarea>
+
+<div class="modal" id="helpModal" hidden>
+  <div class="sheet">
+    <h3>怎么用（3 分钟） <button class="x" id="helpClose">关闭</button></h3>
+    <div class="help">
+      <p><b>一句话：</b>把大家乱七八糟粘来的换件记录，整理成「车号 → 日期 工作 人名」，再整页粘回 WPS 表格。</p>
+      <ol>
+        <li>在 WPS 打开《根据车号换件记录》，点开要做的页签（例如 <code>电磁针组件</code>）。</li>
+        <li>点列标 <code>B</code> 选中整列 → 复制 → 粘到上面「① 导入现有表格」→ 点「读入现有表格」。（第一次用导一次）</li>
+        <li>把大家发来的新记录粘到「② 粘新记录」→ 点「解析并加入」。</li>
+        <li>在「③ 核对修改」里看看：没车号的会标黄，点进去补；拆错的直接改。</li>
+        <li>到「④ 复制整页」点「复制整页」→ 回 WPS → 点 <code>B2</code> → 粘贴。整页更新，新记录排在每个车号已有内容后面。</li>
+        <li>换下一个页签（分类），重复 2~5 步。</li>
+      </ol>
+      <p><b>格式说明：</b>粘贴框认这几种写法：</p>
+      <div class="ex">3	2026.12.5换电磁针两套 王辉
+3  2026.12.5换电磁针两套 王辉
+2026.12.5换电磁针两套 王辉
+2026/12/5，王辉，换电磁针两套
+26.4.2祝仰凯电磁针弹簧 电磁针1弹簧2026.7.11</div>
+      <p>日期写成 <code>2026.8.31</code>、<code>2026/8/31</code>、<code>26.8.31</code>、<code>2026年8月31日</code> 都认；<code>2826</code>、<code>20026</code> 这种年份写错的会自动纠正。</p>
+      <p><b>注意：</b>整页是 <code>1~322 行</code>，第 1 行对应车号 1。粘之前确认已经导入过这页的现有表格，不然会把 B 列原来的内容覆盖掉。</p>
+    </div>
+    <div class="foot"><span class="spacer"></span><button class="primary" id="helpClose2">知道了</button></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   换件记录 · 整页排版（粘进来 → 拆字段 → 整页粘回 WPS 表格）
+   ============================================================ */
+(function(){
+'use strict';
+
+/* ---------------- 常量 ---------------- */
+var STORE = 'wg4_hj_page_v2';
+var MAX_CODE = 322;
+var CATS = ['电磁针组件','连杆轴承','电磁阀整上整下','副喷嘴整上整下','阀整上整下','连杆','喷嘴','其他'];
+var DEFAULT_NAMES = ['王辉','闫鹏','刘如刚','孙强','张宪彬','李俊刚','刘丹','于腾辉','李怀周',
+  '文杰','原玮泽','孙立强','姜京都','赵晓力','祝仰凯','郑清华','张文明','刘毅飞','马江龙','文兆杰',
+  '王辉','闫鹏','李怀周','孙强','张宪彬'];
+var STOPTOK = {'整体':1,'更换':1,'两套':1,'一套':1,'弹簧':1,'校正':1,'整上':1,'整下':1,'全套':1,
+  '垫子':1,'位置':1,'日期':1,'责任':1,'车号':1,'左右':1,'上下':1,'前后':1,'一组':1,'二组':1,
+  '三组':1,'四组':1,'新的':1,'电磁':1,'气管':1,'喷嘴':1,'副喷':1,'辅喷':1,'主喷':1,'阀芯':1,
+  '储纬':1,'剪刀':1,'轴承':1,'连杆':1,'阀整':1,'维修':1,'保养':1,'加油':1,'清洗':1,'全新':1,
+  '部分':1,'工艺':1,'调整':1,'整改':1,'打磨':1,'检查':1};
+var WORKCHARS = /[阀针轴框布喷机套换修校整弹簧器管带钩挡件螺齿链辊电筘纬纱盘轮垫衬罩盖板条杆架座箱盒槽孔眼线头片块个根组台副主辅油水气膜刀剪钳锤锉钻焊磨抛光清洁扫擦刷洗加注补调紧松拆装移落开关升降上下内外新旧好坏多种类号位责任人车日期秒分时]/;
+
+/* ---------------- 小工具 ---------------- */
+function $(s,r){ return (r||document).querySelector(s); }
+function $$(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+var _tt = null;
+function toast(msg, ms){
+  var t = $('#toast'); if(!t) return;
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(_tt); _tt = setTimeout(function(){ t.classList.remove('on'); }, ms || 2600);
+}
+function uid(){ return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function saveState(){ try{ localStorage.setItem(STORE, JSON.stringify({cat:state.cat, records:state.records, mode:state.mode, meta:state.meta})); }catch(e){} }
+function loadState(){
+  try{
+    var v = localStorage.getItem(STORE); if(!v) return null;
+    var o = JSON.parse(v); if(!o || !o.records) return null; return o;
+  }catch(e){ return null; }
+}
+function debounce(fn, ms){ var t; return function(){ var a=arguments, c=this; clearTimeout(t); t=setTimeout(function(){ fn.apply(c,a); }, ms); }; }
+function pad2(n){ return (n<10?'0':'')+n; }
+
+/* ---------------- 日期 ---------------- */
+function fixYMD(y,m,d){
+  y=+y; m=+m; d=+d;
+  if(y===20026) y=2026;
+  else if(y===2826) y=2026;
+  else if(y>2100 && y<3000) y-=800;
+  else if(y<100) y+=2000;
+  if(y<1990 || y>2100) return null;
+  if(m<1 || m>12){ if(m>12 && d>=1 && d<=12){ var t=m; m=d; d=t; } else return null; }
+  if(d<1 || d>31) return null;
+  return {y:y, m:m, d:d};
+}
+function fmtDate(o){ return o.y + '.' + o.m + '.' + o.d; }
+function findDates(text){
+  var s = String(text||''), out = [];
+  function scan(re, pick){
+    re.lastIndex = 0; var m;
+    while((m = re.exec(s))){
+      var v = pick(m); if(!v) continue;
+      var nd = fixYMD(v[0], v[1], v[2]);
+      if(nd) out.push({start:m.index, end:m.index+m[0].length, y:nd.y, m:nd.m, d:nd.d});
+      if(m[0]==='') re.lastIndex++;
+    }
+  }
+  scan(/(20\d{2}|19\d{2}|20026|2826)\s*[，,]?\s*(?:[年\/\.\-\*]+\s*)(\d{1,2})\s*[月\/\.\-\*]+\s*(\d{1,2})\s*日?/g, function(m){ return [m[1],m[2],m[3]]; });
+  scan(/(\d{1,2})\s*[\/\.\-]\s*(\d{1,2})\s*[\/\.\-]\s*((?:20|19)\d{2})/g, function(m){
+    var A=+m[1], B=+m[2];
+    if(A>12 && B<=12) return [m[3], B, A];
+    return [m[3], A, B];
+  });
+  scan(/(?<!\d)(\d{2})\s*[\/\.\-]\s*(\d{1,2})\s*[\/\.\-]\s*(\d{1,2})(?!\d)/g, function(m){ return [m[1],m[2],m[3]]; });
+  /* 年份后粘了多余数字：20266.2 → 2026.6.2 */
+  scan(/(20\d{2})(\d{1,2})\s*[\/\.\-]\s*(\d{1,2})(?!\d)/g, function(m){ return [m[1],m[2],m[3]]; });
+  out.sort(function(a,b){ return a.start - b.start || (b.end-b.start)-(a.end-a.start); });
+  var res = [];
+  out.forEach(function(x){ if(res.length && x.start < res[res.length-1].end) return; res.push(x); });
+  return res;
+}
+function splitDates(text){
+  var s = String(text||''), ds = findDates(s);
+  if(!ds.length) return [{date:'', body:s}];
+  var out = [];
+  for(var i=0;i<ds.length;i++){
+    var seg = s.slice(ds[i].end, i+1<ds.length ? ds[i+1].start : s.length);
+    if(i===0) seg = s.slice(0, ds[i].start) + ' ' + seg;
+    out.push({date: fmtDate(ds[i]), body: seg.trim()});
+  }
+  return out;
+}
+
+/* ---------------- 人名 ---------------- */
+function learnNames(bodies){
+  var cnt = {};
+  bodies.forEach(function(b){
+    var toks = String(b).split(/[\s，,、;；:：。．.!！?？()（）【】\[\]\/\\\-—~·]+/).filter(Boolean);
+    toks.forEach(function(t){
+      if(t.length<2 || t.length>4) return;
+      if(!/^[\u4e00-\u9fa5]+$/.test(t)) return;
+      if(WORKCHARS.test(t) || STOPTOK[t]) return;
+      cnt[t] = (cnt[t]||0) + 1;
+    });
+  });
+  var out = {};
+  Object.keys(cnt).forEach(function(t){ if(cnt[t]>=2) out[t]=1; });
+  return out;
+}
+function extractPerson(body, known){
+  var rest = String(body||'');
+  var list = Object.keys(known).sort(function(a,b){ return b.length - a.length; });
+  var hits = [];
+  list.forEach(function(n){
+    var idx = rest.indexOf(n);
+    var guard = 0;
+    while(idx >= 0 && guard++ < 20){
+      hits.push({i:idx, n:n});
+      rest = rest.slice(0, idx) + new Array(n.length+1).join(' ') + rest.slice(idx+n.length);
+      idx = rest.indexOf(n);
+    }
+  });
+  hits.sort(function(a,b){ return a.i - b.i; });
+  var names = [], seen = {};
+  hits.forEach(function(h){ if(!seen[h.n]){ seen[h.n]=1; names.push(h.n); } });
+  return {person: names.join('、'), rest: rest};
+}
+function guessPerson(work){
+  var w = String(work||'');
+  var m = /^([\u4e00-\u9fa5]{2,3})(?=[换整校加更修装拆按清补调刷紧检查保油喷阀针轴框套弹簧器管带钩挡电磁拆])/.exec(w);
+  if(m && !STOPTOK[m[1]] && !WORKCHARS.test(m[1])) return m[1];
+  m = /([\u4e00-\u9fa5]{2,3})\s*$/.exec(w);
+  if(m && !STOPTOK[m[1]] && !WORKCHARS.test(m[1])) return m[1];
+  return '';
+}
+function cleanWork(s){
+  return String(s||'')
+    .replace(/[#＃]+/g, ' ')
+    .replace(/^[\s，,、;；:：。．.!！?？\-—~·的\/\\*]+/, '')
+    .replace(/[\s，,、;；:：\-—~·的\/\\*]+$/, '')
+    .replace(/[，,、]{2,}/g, '，')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/([，,、。；;])\s+/g, '$1')
+    .trim();
+}
+
+/* ---------------- 解析 ---------------- */
+function parseBody(body, code, cat, src, names){
+  var parts = splitDates(body), out = [];
+  parts.forEach(function(p){
+    var b = p.body || '';
+    var ex = extractPerson(b, names);
+    var work = cleanWork(ex.rest);
+    var person = ex.person;
+    if(!person){
+      var g = guessPerson(work);
+      if(g){ person = g; work = cleanWork(work.replace(g, '')); }
+    }
+    if(!p.date && !work && !person) return;
+    out.push({id:uid(), cat:cat, code:code, date:p.date||'', work:work, person:person, src:src, inc:true});
+  });
+  return out;
+}
+function normalizeInput(text){
+  return String(text||'').replace(/\r\n?/g,'\n').replace(/\u3000/g,' ');
+}
+function isHeaderLine(t){
+  t = String(t||'').trim();
+  if(!t) return false;
+  if(/^#?接龙$/.test(t)) return true;
+  if(/^(车号|日期|位置|责任人|备注)/.test(t) && !/\d{3,}/.test(t)) return true;
+  if(/^[A-Z]\s*$/.test(t)) return true;
+  return false;
+}
+
+/* 导入现有表格：A列车号 + B列内容；或只粘 B 列（按行号对 1~322） */
+function parseImported(text, cat){
+  var lines = normalizeInput(text).split('\n');
+  while(lines.length && !lines[lines.length-1].trim()) lines.pop();
+  if(!lines.length) return {records:[], codes:0, empty:0, err:''};
+
+  var start = 0;
+  if(isHeaderLine(lines[0])) start = 1;
+
+  var codeLines = 0;
+  for(var i=start;i<lines.length;i++){ if(/^\s*\d{1,3}\s*\t/.test(lines[i])) codeLines++; }
+  var hasCode = codeLines >= Math.max(3, Math.floor((lines.length-start)*0.3));
+
+  var items = [], seenCode = {}, maxCode = 0;
+  for(var j=start;j<lines.length;j++){
+    var line = lines[j];
+    var code = null, body = '';
+    if(hasCode){
+      var m = /^\s*(\d{1,3})\s*\t([\s\S]*)$/.exec(line);
+      if(m){ code = parseInt(m[1],10); body = m[2].trim(); }
+      else {
+        var m2 = /^\s*(\d{1,3})\s*$/.exec(line);
+        if(m2) code = parseInt(m2[1],10);
+        else { code = j - start + 1; body = line.trim(); }
+      }
+    }else{
+      code = j - start + 1;
+      body = line.trim();
+    }
+    if(code===null || code<1 || code>MAX_CODE) continue;
+    if(code > maxCode) maxCode = code;
+    if(body) items.push({code:code, body:body});
+    else seenCode[code] = 1;
+  }
+
+  var bodies = items.map(function(it){ return it.body; });
+  var learned = learnNames(bodies);
+  var names = {};
+  DEFAULT_NAMES.forEach(function(n){ names[n]=1; });
+  Object.keys(learned).forEach(function(n){ names[n]=1; });
+
+  var recs = [];
+  items.forEach(function(it){ recs = recs.concat(parseBody(it.body, it.code, cat, 'old', names)); });
+  var codes = {};
+  items.forEach(function(it){ codes[it.code]=1; });
+  return {records:recs, codes:Object.keys(codes).length, empty:Object.keys(seenCode).length, maxCode:maxCode, err:'', names:Object.keys(names).length};
+}
+
+/* 新记录：一行一条，可带车号（制表符或“车号  ”开头），也可不带 */
+function parseNew(text, cat){
+  var lines = normalizeInput(text).split('\n');
+  var items = [];
+  lines.forEach(function(line){
+    var t = line.trim();
+    if(!t || isHeaderLine(t)) return;
+    var code = null, body = t;
+    var m = /^(\d{1,3})\s*\t([\s\S]*)$/.exec(line);
+    if(!m) m = /^(\d{1,3})\s*[#号]\s*([\s\S]*)$/.exec(t);
+    if(!m) m = /^(\d{1,3})\s{2,}([\s\S]*)$/.exec(t);
+    if(!m) m = /^(\d{1,3})\s+(?=(?:19|20)\d{2}\s*[.\/\-年])/.exec(t);
+    if(m && parseInt(m[1],10)>=1 && parseInt(m[1],10)<=MAX_CODE){
+      code = parseInt(m[1],10);
+      body = (m[2]!==undefined ? m[2] : t.slice(m[0].length)).trim();
+    }
+    if(body) items.push({code:code, body:body});
+  });
+  if(!items.length) return {records:[], nocode:0, err:''};
+
+  var learned = learnNames(items.map(function(it){ return it.body; }));
+  var names = {};
+  DEFAULT_NAMES.forEach(function(n){ names[n]=1; });
+  Object.keys(learned).forEach(function(n){ names[n]=1; });
+
+  var recs = [], nocode = 0;
+  items.forEach(function(it){
+    var rs = parseBody(it.body, it.code, cat, 'new', names);
+    if(!it.code && rs.length) nocode++;
+    recs = recs.concat(rs);
+  });
+  return {records:recs, nocode:nocode, err:''};
+}
+
+/* ---------------- 状态 ---------------- */
+var state = {cat:'电磁针组件', records:[], mode:'page', meta:{}};
+var saved = loadState();
+if(saved){
+  state.cat = saved.cat || state.cat;
+  state.records = Array.isArray(saved.records) ? saved.records : [];
+  state.mode = saved.mode || 'page';
+  state.meta = saved.meta || {};
+}
+
+function recordsOf(cat){ return state.records.filter(function(r){ return r.cat===cat; }); }
+function recKey(r){ return [r.cat, r.code, r.date, r.work, r.person].join('|').replace(/\s+/g,''); }
+function addRecords(list, replaceOld){
+  var cat = state.cat;
+  if(replaceOld){
+    state.records = state.records.filter(function(r){ return !(r.cat===cat && r.src==='old'); });
+  }
+  var keys = {};
+  state.records.forEach(function(r){ keys[recKey(r)] = 1; });
+  var added = 0, dup = 0;
+  list.forEach(function(r){
+    var k = recKey(r);
+    if(keys[k]){ dup++; return; }
+    keys[k] = 1; state.records.push(r); added++;
+  });
+  return {added:added, dup:dup};
+}
+
+/* ---------------- 输出 ---------------- */
+function fmtRecord(r){
+  var a = [];
+  if(r.date) a.push(r.date);
+  if(r.work) a.push(r.work);
+  if(r.person) a.push(r.person);
+  return a.join(' ');
+}
+function codeMap(cat){
+  var map = {};
+  recordsOf(cat).forEach(function(r){
+    if(!r.inc) return;
+    var c = +r.code;
+    if(!c || c<1 || c>MAX_CODE) return;
+    (map[c] = map[c] || []).push(r);
+  });
+  return map;
+}
+function buildPage(cat){
+  var map = codeMap(cat), lines = [];
+  for(var c=1;c<=MAX_CODE;c++){
+    var arr = map[c] || [];
+    lines.push(arr.map(fmtRecord).filter(Boolean).join('；'));
+  }
+  return lines;
+}
+function buildFour(cat){
+  var map = codeMap(cat), rows = [];
+  for(var c=1;c<=MAX_CODE;c++){
+    var arr = map[c] || [];
+    var dates = arr.map(function(r){return r.date;}).filter(Boolean).join('；');
+    var works = arr.map(function(r){return r.work;}).filter(Boolean).join('；');
+    var people = arr.map(function(r){return r.person;}).filter(Boolean).join('、');
+    rows.push([String(c), dates, works, people].join('\t'));
+  }
+  return rows;
+}
+function buildText(cat){
+  var map = codeMap(cat), lines = [];
+  Object.keys(map).map(Number).sort(function(a,b){return a-b;}).forEach(function(c){
+    lines.push(c + '  ' + map[c].map(fmtRecord).filter(Boolean).join('；'));
+  });
+  return lines;
+}
+function currentOutput(){
+  var cat = state.cat;
+  if(state.mode==='four') return {text: buildFour(cat).join('\n'), n:MAX_CODE, label:'四列整页'};
+  if(state.mode==='text') return {text: buildText(cat).join('\n'), n:buildText(cat).length, label:'文字版'};
+  return {text: buildPage(cat).join('\n'), n:MAX_CODE, label:'B 列整页'};
+}
+
+/* ---------------- 渲染 ---------------- */
+var filterMode = 'all', searchCode = '';
+
+function renderCatSwitch(){
+  var box = $('#catSwitch'); if(!box) return;
+  var cats = CATS.slice();
+  if(cats.indexOf(state.cat) < 0) cats.unshift(state.cat);
+  box.innerHTML = cats.map(function(c){
+    return '<button data-cat="'+esc(c)+'"'+(c===state.cat?' class="on"':'')+'>'+esc(c)+'</button>';
+  }).join('');
+}
+function renderSummary(){
+  var recs = recordsOf(state.cat);
+  var inc = recs.filter(function(r){return r.inc;});
+  var oldN = 0, newN = 0, codes = {}, nocode = 0;
+  inc.forEach(function(r){
+    if(r.src==='old') oldN++; else newN++;
+    if(+r.code) codes[r.code]=1; else nocode++;
+  });
+  var nCodes = Object.keys(codes).length;
+  var imported = state.records.some(function(r){ return r.cat===state.cat && r.src==='old'; });
+  var meta = state.meta[state.cat] || null;
+  var partial = meta && meta.maxCode && meta.maxCode < MAX_CODE;
+  var el = $('#summary');
+  if(!el) return;
+  el.innerHTML = [
+    '<span class="chip">本分类 <b>'+inc.length+'</b> 条</span>',
+    '<span class="chip">覆盖 <b>'+nCodes+'</b> 个车号</span>',
+    '<span class="chip">旧 '+oldN+' / 新 '+newN+'</span>',
+    nocode ? '<span class="chip warn">没车号 <b>'+nocode+'</b> 条</span>' : '',
+    partial ? '<span class="chip warn">导入到 <b>'+meta.maxCode+'</b> 行</span>' : '',
+    imported ? '<span class="chip green">已导入现有表格</span>' : '<span class="chip warn">还没导入现有表格</span>'
+  ].join('');
+  return {inc:inc, imported:imported};
+}
+
+function recRowHTML(r){
+  var warn = !r.code;
+  return '<div class="rec" data-id="'+r.id+'">'+
+    '<div class="r1">'+
+      '<span class="badge '+(r.src==='old'?'old':'new')+'">'+(r.src==='old'?'旧':'新')+'</span>'+
+      '<input class="code'+(warn?' warn':'')+'" value="'+esc(r.code||'')+'" placeholder="车号" inputmode="numeric" autocomplete="off">'+
+      '<input class="date" value="'+esc(r.date||'')+'" placeholder="日期 2026.8.31" autocomplete="off">'+
+      '<button class="del" title="删除">删</button>'+
+    '</div>'+
+    '<div class="r2">'+
+      '<input class="work" value="'+esc(r.work||'')+'" placeholder="工作 / 位置" autocomplete="off">'+
+      '<input class="person" value="'+esc(r.person||'')+'" placeholder="人名" autocomplete="off">'+
+    '</div>'+
+  '</div>';
+}
+function renderRecs(){
+  var box = $('#recs'); if(!box) return;
+  var recs = recordsOf(state.cat).filter(function(r){ return r.inc; });
+  if(filterMode==='new') recs = recs.filter(function(r){return r.src!=='old';});
+  else if(filterMode==='old') recs = recs.filter(function(r){return r.src==='old';});
+  else if(filterMode==='nocode') recs = recs.filter(function(r){return !r.code;});
+  if(searchCode){
+    recs = recs.filter(function(r){ return String(r.code||'').indexOf(searchCode)>=0; });
+  }
+  recs.sort(function(a,b){
+    var ac = +a.code||9999, bc = +b.code||9999;
+    if(ac!==bc) return ac-bc;
+    return 0;
+  });
+  if(!recs.length){
+    box.innerHTML = '<div class="hint" style="padding:10px 4px">还没有记录。先在上面「② 导入现有表格」，或者「③ 粘新记录」。</div>';
+    return;
+  }
+  var html = [], lastCode = null;
+  recs.forEach(function(r){
+    html.push(recRowHTML(r));
+  });
+  box.innerHTML = html.join('');
+}
+
+var renderOutDebounced = debounce(function(){ renderOutput(); }, 180);
+function renderOutput(){
+  var out = currentOutput();
+  var pre = $('#pagePre'); if(!pre) return;
+  var text = out.text;
+  var nonEmptyLines = text.split('\n').filter(function(x){ return x.trim(); }).length;
+  if(!text || !nonEmptyLines){
+    pre.innerHTML = '<span class="ln">（还没有内容：先「① 导入现有表格」，或「② 粘新记录」）</span>';
+  } else if(nonEmptyLines > 200){
+    var lines = text.split('\n');
+    pre.textContent = lines.slice(0,200).join('\n') + '\n…（共 '+lines.length+' 行）';
+  } else {
+    pre.textContent = text;
+  }
+  var note = $('#outNote');
+  if(note){
+    if(state.mode==='text') note.textContent = '一行一条（车号 + 内容），可以粘到微信或文档里。';
+    else if(state.mode==='four') note.textContent = '四列整页：车号\\t日期\\t工作\\t人名，粘到 A2 会拆成 4 列。';
+    else note.textContent = 'B 列整页：1~'+MAX_CODE+' 行，第 1 行对车号 1。粘到 B2 即可。';
+  }
+  var imported = state.records.some(function(r){ return r.cat===state.cat && r.src==='old'; });
+  var meta = state.meta[state.cat] || null;
+  var wb = $('#outWarn');
+  if(wb){
+    if(state.mode==='text'){ wb.hidden = true; }
+    else if(!imported){
+      wb.hidden = false;
+      wb.innerHTML = '<b>注意：</b>还没导入「'+esc(state.cat)+'」的现有表格。现在整页粘贴会<b>覆盖 B 列原有内容</b>。请先在上面「② 导入现有表格」导一次。';
+    }else if(meta && meta.maxCode && meta.maxCode < MAX_CODE){
+      wb.hidden = false;
+      wb.innerHTML = '<b>注意：</b>这次只导入了 1~'+meta.maxCode+' 行，整页粘贴会把 '+(meta.maxCode+1)+'~'+MAX_CODE+' 行清空。建议在 WPS 里<b>点列标 B 复制整列</b>再导一次。';
+    }else{
+      wb.hidden = true;
+    }
+  }
+  var cnt = $('#outCount');
+  if(cnt){
+    var nonEmpty = text.split('\n').filter(function(x){return x.trim();}).length;
+    cnt.textContent = '有内容 '+nonEmpty+' 行 / 共 '+out.n+' 行';
+  }
+  // 分类切换高亮 & 标题
+  var t = $('#curCat'); if(t) t.textContent = state.cat;
+}
+
+function renderAll(){
+  $('#catInput').value = state.cat;
+  renderCatSwitch();
+  renderSummary();
+  renderRecs();
+  renderOutput();
+}
+
+/* ---------------- 交互 ---------------- */
+function setCat(name){
+  name = String(name||'').trim() || '其他';
+  if(name===state.cat) return;
+  state.cat = name;
+  $('#catInput').value = name;
+  filterMode = 'all'; searchCode = '';
+  var f = $('#filterSel'); if(f) f.value = 'all';
+  var s = $('#searchInput'); if(s) s.value = '';
+  saveState();
+  renderAll();
+}
+
+function onImport(){
+  var cat = state.cat;
+  var text = $('#existingTxt').value;
+  if(!text.trim()){ toast('先把现有表格粘进上面的框里'); return; }
+  var oldCount = state.records.filter(function(r){ return r.cat===cat && r.src==='old'; }).length;
+  if(oldCount>0 && !confirm('「'+cat+'」已经导入过 '+oldCount+' 条原有记录，重新导入会替换掉，继续吗？')) return;
+  var res = parseImported(text, cat);
+  if(!res.records.length){ $('#existingMsg').textContent = '没认出来：粘的是不是 A 列（车号）+ B 列（内容）？'; $('#existingMsg').className='msg err'; return; }
+  var r = addRecords(res.records, true);
+  state.meta[cat] = {maxCode:res.maxCode, at:Date.now(), count:res.records.length};
+  saveState();
+  $('#existingMsg').textContent = '已读入 ' + res.records.length + ' 条，覆盖 ' + res.codes + ' 个车号';
+  $('#existingMsg').className = 'msg ok';
+  $('#existingTxt').value = '';
+  renderAll();
+  toast('已导入现有表格：' + res.records.length + ' 条');
+}
+
+function onParseNew(){
+  var cat = state.cat;
+  var text = $('#newTxt').value;
+  if(!text.trim()){ toast('先把新记录粘进上面的框里'); return; }
+  var res = parseNew(text, cat);
+  if(!res.records.length){ $('#newMsg').textContent = '没认出记录，检查一下格式'; $('#newMsg').className='msg err'; return; }
+  var r = addRecords(res.records, false);
+  saveState();
+  $('#newMsg').textContent = '加入 ' + r.added + ' 条' + (r.dup?('，跳过重复 '+r.dup+' 条'):'') + (res.nocode?('；有 '+res.nocode+' 行没带车号，记得在下面补上'):'');
+  $('#newMsg').className = 'msg ok';
+  $('#newTxt').value = '';
+  renderAll();
+  toast('新记录已加入 ' + r.added + ' 条');
+  if(res.nocode) setTimeout(function(){ $('#recs').scrollIntoView({behavior:'smooth', block:'start'}); }, 100);
+}
+
+function onCopyPage(){
+  var out = currentOutput();
+  if(!out.text.trim()){ toast('还没有内容'); return; }
+  copyText(out.text, state.mode==='text' ? '已复制文字版，去粘贴' : ('已复制'+out.label+'，去 WPS 表格 B2 粘贴'));
+}
+
+function copyText(txt, okMsg){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast(okMsg); }, function(){ fallbackCopy(txt, okMsg); });
+  } else fallbackCopy(txt, okMsg);
+}
+function fallbackCopy(txt, okMsg){
+  var ta = $('#copySrc'); if(!ta){ toast('复制失败，请手动选择文字'); return; }
+  ta.value = txt; ta.hidden = false; ta.focus(); ta.select();
+  var ok = false; try{ ok = document.execCommand('copy'); }catch(e){}
+  ta.hidden = true;
+  toast(ok ? okMsg : '复制失败：请长按预览框里的文字手动复制', ok ? 2600 : 4200);
+}
+function downloadFile(name, text){
+  try{
+    var blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+  }catch(e){ toast('下载失败，用复制'); }
+}
+
+/* 事件绑定 */
+function bind(){
+  $('#helpBtn').onclick = function(){ $('#helpModal').hidden = false; };
+  $('#helpClose').onclick = function(){ $('#helpModal').hidden = true; };
+  var hc2 = $('#helpClose2'); if(hc2) hc2.onclick = function(){ $('#helpModal').hidden = true; };
+  $('#helpModal').addEventListener('click', function(e){ if(e.target===this) this.hidden = true; });
+
+  $('#catInput').addEventListener('change', function(){ setCat(this.value); });
+  $('#catInput').addEventListener('blur', function(){ setCat(this.value); });
+  $('#catSwitch').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button[data-cat]') : null;
+    if(b) setCat(b.getAttribute('data-cat'));
+  });
+
+  $('#importBtn').onclick = onImport;
+  $('#newBtn').onclick = onParseNew;
+  $('#newClear').onclick = function(){ $('#newTxt').value=''; $('#newMsg').textContent=''; };
+  $('#existingClear').onclick = function(){ $('#existingTxt').value=''; $('#existingMsg').textContent=''; };
+
+  $('#filterSel').onchange = function(){ filterMode = this.value; renderRecs(); };
+  $('#searchInput').oninput = function(){ searchCode = this.value.trim(); renderRecs(); };
+  $('#addRecBtn').onclick = function(){
+    var r = {id:uid(), cat:state.cat, code:'', date:'', work:'', person:'', src:'new', inc:true};
+    state.records.push(r); saveState(); renderAll();
+    var el = $('#recs .rec[data-id="'+r.id+'"] .code'); if(el) el.focus();
+  };
+  $('#clearCatBtn').onclick = function(){
+    var n = recordsOf(state.cat).length;
+    if(!n){ toast('本分类还没记录'); return; }
+    if(!confirm('清空「'+state.cat+'」的全部记录？')) return;
+    state.records = state.records.filter(function(r){ return r.cat!==state.cat; });
+    saveState(); renderAll(); toast('已清空本分类');
+  };
+
+  $('#recs').addEventListener('input', function(e){
+    var el = e.target, rec = el.closest ? el.closest('.rec') : null;
+    if(!rec) return;
+    var r = state.records.filter(function(x){ return x.id===rec.getAttribute('data-id'); })[0];
+    if(!r) return;
+    if(el.classList.contains('code')){
+      var v = el.value.replace(/[^0-9]/g,'').slice(0,3);
+      if(v!==el.value) el.value = v;
+      r.code = v ? +v : '';
+      el.classList.toggle('warn', !r.code);
+    }
+    else if(el.classList.contains('date')) r.date = el.value.trim();
+    else if(el.classList.contains('work')) r.work = el.value;
+    else if(el.classList.contains('person')) r.person = el.value;
+    saveState(); renderOutDebounced(); renderSummary();
+  });
+  $('#recs').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.del') : null;
+    if(!b) return;
+    var rec = b.closest('.rec'); if(!rec) return;
+    var id = rec.getAttribute('data-id');
+    state.records = state.records.filter(function(x){ return x.id!==id; });
+    saveState(); rec.remove(); renderSummary(); renderOutput();
+    toast('已删除 1 条');
+  });
+
+  $('#outTabs').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button[data-mode]') : null;
+    if(!b) return;
+    state.mode = b.getAttribute('data-mode');
+    $$('#outTabs button').forEach(function(x){ x.classList.toggle('on', x===b); });
+    saveState(); renderOutput();
+  });
+  $('#copyPageBtn').onclick = onCopyPage;
+  var cp2 = $('#copyPageBtn2'); if(cp2) cp2.onclick = onCopyPage;
+  $('#downloadBtn').onclick = function(){
+    var out = currentOutput();
+    if(!out.text.trim()){ toast('还没有内容'); return; }
+    var d = new Date();
+    var name = state.cat + '_' + out.label + '_' + d.getFullYear() + pad2(d.getMonth()+1) + pad2(d.getDate()) + '.txt';
+    downloadFile(name, out.text);
+    toast('已下载 ' + name);
+  };
+  $('#demoBtn').onclick = function(){ loadDemo(); };
+}
+
+/* ---------------- 示例 ---------------- */
+var DEMO_OLD = [
+  '1\t磁针弹簧1  孙强  2026.8.31整套换电磁针2套',
+  '2\t2026.8.31整套更换电磁针2套 闫鹏',
+  '3\t2026.8.28换电磁针衬套，王辉',
+  '10\t2026.8.28换电磁针两套王辉',
+  '15\t26.4.2祝仰凯电磁针弹簧 电磁针1弹簧2026.7.11',
+  '33\t2026/3/19，王辉，换右剪刀',
+  '178\t2026.7.29换主轴轴承，王辉，赵晓力',
+  '179\t2026/7/1整体更换电磁针两套，王辉 26.7.4祝仰凯更',
+  '186\t2026//12/3/电磁针一套，刘如刚',
+  '195\t26.3.20储位器1电磁针加垫子 孙强',
+  '199\t2026.6.28王辉，整体更换2套',
+  '209\t2026.8.31整套更换电磁针2套，刘如刚',
+  '212\t2026.6.8电磁针整套更换2套',
+  '230\t郑清华2026.5.23电磁针两套',
+  '248\t2026.6.4整体更换2套',
+  '299\t刘丹 2026.6.5 整体更换2套',
+  '322\t2026.7.15整套更换电磁针2套 闫鹏'
+].join('\n');
+var DEMO_NEW = [
+  '3\t2026.12.5换电磁针两套 王辉',
+  '212\t2026.12.6整套更换电磁针2套 闫鹏',
+  '300\t2026.12.5换电磁针衬套，孙强',
+  '299\t2026.12.7电磁针一套 刘丹',
+  '305\t2026.12.5 1整套更换电磁针2套 张宪彬'
+].join('\n');
+function loadDemo(){
+  $('#existingTxt').value = DEMO_OLD;
+  $('#newTxt').value = DEMO_NEW;
+  toast('示例已填好，点「读入现有表格」和「解析并加入」试试');
+  document.getElementById('existingTxt').scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+/* ---------------- 启动 ---------------- */
+function boot(){
+  bind();
+  $$('#outTabs button').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-mode')===state.mode); });
+  renderCatSwitch();
+  renderAll();
+  if(location.search.indexOf('demo')>=0){
+    $('#existingTxt').value = DEMO_OLD;
+    $('#newTxt').value = DEMO_NEW;
+    onImport();
+    onParseNew();
+  }
+  if(/[?&]scroll=out/.test(location.search)){
+    setTimeout(function(){ var el=$('#outCard'); if(el) el.scrollIntoView({block:'start'}); }, 400);
+  }
+}
+
+window.WG = {
+  state: state,
+  findDates: findDates,
+  splitDates: splitDates,
+  parseImported: parseImported,
+  parseNew: parseNew,
+  buildPage: buildPage,
+  buildFour: buildFour,
+  buildText: buildText,
+  fmtRecord: fmtRecord,
+  setCat: function(c){ state.cat=c; renderAll(); },
+  addRecords: addRecords,
+  loadDemo: loadDemo
+};
+
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+
+})();
+
+</script>
+</body>
+</html>

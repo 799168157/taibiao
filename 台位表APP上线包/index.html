@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=6,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="四织台位表">
+<meta name="theme-color" content="#0b7285">
+<title>四织台位表</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#e9edf2;--bar:#0b7285;--f:#a5d8ff;--line:#d3dae2;--ink:#111;--mut:#6b7785}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;-webkit-text-size-adjust:100%}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--bg);color:var(--ink);
+  overflow:hidden;overscroll-behavior:none;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+header{flex:none;background:var(--bar);color:#fff;
+  padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 8px calc(10px + env(safe-area-inset-left))}
+.bar1{display:flex;align-items:center;gap:8px}
+.t1{flex:1;min-width:0;font-size:13px;font-weight:600;letter-spacing:.5px;opacity:.95;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;gap:6px;flex:none}
+.tools button{width:32px;height:32px;border-radius:9px;border:1px solid rgba(255,255,255,.35);
+  background:rgba(255,255,255,.12);color:#fff;font-size:17px;line-height:1;padding:0;touch-action:manipulation}
+.tools button.on{background:#ffe066;border-color:#ffe066;color:#0b7285}
+.bar2{display:flex;align-items:center;gap:8px;margin-top:7px}
+.chip{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 10px;
+  border-radius:10px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22)}
+#qtext{flex:none;min-width:0;max-width:52%;font-size:19px;font-weight:700;letter-spacing:2px;
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qtext.empty{font-size:13px;font-weight:400;letter-spacing:0;opacity:.72;max-width:100%}
+#stat{flex:1;min-width:0;text-align:right;font-size:12px;opacity:.9;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qclear{flex:none;width:22px;height:22px;border-radius:50%;border:0;background:rgba(255,255,255,.25);
+  color:#fff;font-size:14px;line-height:1;padding:0;display:none}
+#qclear.on{display:block}
+main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;
+  padding:6px calc(6px + env(safe-area-inset-right)) 6px calc(6px + env(safe-area-inset-left));
+  background:var(--bg);display:flex;flex-direction:column}
+main::-webkit-scrollbar{width:0;height:0}
+svg#chart{display:block;flex:none;width:100%;height:auto;aspect-ratio:400.00/258.80;background:#fff;border-radius:6px;
+  box-shadow:0 1px 3px rgba(0,0,0,.12);margin:auto}
+.pos .bg{fill:#fff}
+.pos.found .bg{fill:var(--f)}
+.pos text{fill:#111;font-family:"Times New Roman",Times,serif;font-weight:700;font-size:4.45px;text-anchor:middle}
+.tips{margin:8px 2px 0;font-size:12px;line-height:1.7;color:#5b6672;background:#fff;border-radius:8px;
+  padding:9px 11px;box-shadow:0 1px 2px rgba(0,0,0,.06);display:none;margin-top:auto}
+.tips b{color:#0b7285}
+@media (min-height:560px){.tips{display:block}}
+/* 底部分类 + 操作 */
+#bar{flex:none;background:#fff;border-top:1px solid #d8dee6;
+  padding:7px calc(8px + env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+.cats{display:flex;align-items:center;gap:5px;padding-bottom:7px}
+.catscroll{flex:1;min-width:0;display:flex;gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.catscroll::-webkit-scrollbar{display:none}
+.cat{flex:none;display:flex;align-items:center;gap:5px;height:32px;padding:0 9px;border-radius:16px;
+  border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600;color:#222;touch-action:manipulation}
+.cat i{width:12px;height:12px;border-radius:3px;background:var(--c,#ccc);border:1px solid rgba(0,0,0,.18)}
+.cat b{font-weight:600;font-size:11px;color:var(--mut)}
+.cat.on{border-color:#1864ab;background:#f1f8ff;box-shadow:0 0 0 2px rgba(24,100,171,.22)}
+.cat.eraser{color:#868e96}
+.cat.add{color:#1864ab;border-style:dashed}
+.cat .pen{font-style:normal;font-size:13px;color:#1864ab;margin-left:4px;padding-left:6px;
+  border-left:1px solid #d3dae2;line-height:1}
+.acts{display:flex;align-items:center;gap:8px}
+#mcount{flex:1;font-size:12px;color:var(--mut)}
+.acts button{height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;
+  font-size:15px;font-weight:600;padding:0 14px;touch-action:manipulation}
+.acts button.primary{background:#1864ab;border-color:#1864ab;color:#fff}
+.acts button.wps{background:#2b8a3e;border-color:#2b8a3e;color:#fff}
+/* 键盘浮层 */
+#padWrap{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#f7f9fb;border-top:1px solid #d8dee6;
+  box-shadow:0 -6px 18px rgba(0,0,0,.18);
+  padding:6px calc(8px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+#padWrap[hidden]{display:none}
+.padTop{display:flex;align-items:center;justify-content:space-between;padding:0 2px 6px;font-size:12px;color:var(--mut)}
+.padTop button{height:30px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#fff;
+  font-size:13px;font-weight:600;color:#1864ab}
+#pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#pad button{height:42px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#111;
+  font-size:19px;font-weight:600;padding:0;touch-action:manipulation}
+#pad button.let{background:#e7f5ff;border-color:#c5e3fb;color:#1864ab}
+#pad button.del{background:#fff0f0;border-color:#ffd6d6;color:#c92a2a;font-size:16px}
+#pad button:active{background:#d6ebff}
+/* 弹层 */
+.sheetWrap{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.35);display:flex;align-items:flex-end}
+.sheetWrap[hidden]{display:none}
+.sheet{width:100%;background:#fff;border-radius:16px 16px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+  max-height:82vh;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.sheet h3{margin:0;font-size:16px}
+.sheet button{touch-action:manipulation}
+.sheetScroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  display:flex;flex-direction:column;gap:10px;padding-bottom:2px}
+#out{width:100%;min-height:130px;max-height:40vh;font-size:16px;line-height:1.9;border:1px solid var(--line);
+  border-radius:10px;padding:10px;font-family:inherit;-webkit-user-select:text;user-select:text}
+.sheetBtns{display:flex;gap:8px;flex:none;background:#fff;padding-top:4px}
+.sheetBtns button{flex:1;height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;
+  font-size:15px;font-weight:600;touch-action:manipulation}
+.sheetBtns button.primary{background:#1864ab;border-color:#1864ab;color:#fff}
+.sheetBtns button.danger{color:#c92a2a;border-color:#ffd6d6}
+#catName{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;
+  -webkit-user-select:text;user-select:text}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sheadBtns{display:flex;gap:6px;align-items:center}
+.shead .danger.small{height:30px;padding:0 12px;border-radius:8px;font-size:13px;color:#c92a2a;
+  border:1px solid #ffd6d6;background:#fff5f5}
+.namebox{width:100%;height:52px;border:1px solid var(--line);border-radius:10px;padding:0 14px;
+  font-size:20px;font-weight:700;color:#111;background:#fff;letter-spacing:1px;
+  -webkit-user-select:text;user-select:text}
+.namebox::placeholder{color:#adb5bd;font-weight:400;font-size:15px;letter-spacing:0}
+.ioshint{background:#fff3bf;border:1px solid #ffe066;color:#7a5c00;border-radius:8px;
+  padding:8px 10px;font-size:13px;line-height:1.5}
+.chartoggle{height:38px;border-radius:9px;border:1px dashed #b9c6d6;background:#f8f9fa;
+  font-size:14px;font-weight:600;color:#1864ab;touch-action:manipulation}
+.seclab{font-size:12px;color:var(--mut);font-weight:700;letter-spacing:1px;padding:2px 2px 0}
+.chgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.chhd{grid-column:1/-1;font-size:12px;color:var(--mut);font-weight:700;letter-spacing:1px;padding:7px 2px 0}
+.chgrid button{height:38px;border-radius:8px;border:1px solid var(--line);background:#fff;
+  font-size:17px;padding:0;font-weight:600;color:#111}
+.chgrid button:active{background:#e7f5ff}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:#333;padding:2px}
+.chk input{width:18px;height:18px}
+.optrow{display:flex;gap:6px;flex-wrap:wrap;padding:4px 0}
+.optchip{height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line);background:#fff;
+  font-size:13px;font-weight:600;color:#333}
+.optchip.on{background:#e7f5ff;border-color:#1864ab;color:#1864ab}
+.pgroups,.pnums,.ptypes{display:flex;gap:8px;flex-wrap:wrap;max-height:112px;
+  overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pgroups button,.pnums button,.ptypes button{flex:1 1 auto;min-width:54px;height:46px;touch-action:manipulation;
+  border-radius:10px;border:1px solid var(--line);background:#fff;
+  font-size:17px;font-weight:700;color:#333;padding:0 10px;white-space:nowrap}
+.pgroups button:active,.pnums button:active,.ptypes button:active{background:#e7f5ff}
+.pgroups button.on,.ptypes button.on{background:#e7f5ff;border-color:#1864ab;color:#1864ab}
+.pnums button.on{background:#1864ab;border-color:#1864ab;color:#fff}
+.ptypes span{font-size:13px;color:#6b7785;font-weight:600;flex:0 0 auto}
+.parthint{font-size:12px;color:#6b7785;line-height:1.4;margin-top:-2px}
+.partstat{font-size:16px;font-weight:800;color:#1c7ed6;line-height:1.55;margin-top:0}
+.arrowrow{display:flex;margin:2px 0 0}
+.arrowrow button{flex:1;height:48px;touch-action:manipulation;border-radius:10px;border:1px solid #2b8a3e;background:#2b8a3e;
+  color:#fff;font-size:19px;font-weight:800;letter-spacing:2px}
+.arrowrow button.dim{opacity:.42}
+#partWrap .sheet.compact .parthint{display:none}
+#partWrap .sheet.compact .partstat{font-size:14px;margin-top:0}
+#partWrap .sheet.compact .pgroups,
+#partWrap .sheet.compact .pnums,
+#partWrap .sheet.compact .ptypes{gap:6px;max-height:84px}
+#partWrap .sheet.compact .pgroups button,
+#partWrap .sheet.compact .pnums button,
+#partWrap .sheet.compact .ptypes button{height:32px;min-width:44px;font-size:14px;padding:0 8px}
+#partWrap .sheet.compact .arrowrow button{height:40px;font-size:16px}
+#partWrap .sheet.compact .sheetBtns button{height:38px;font-size:14px}
+.partstat.empty{color:#adb5bd;font-weight:400}
+.partstat i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;
+  border:1px solid rgba(0,0,0,.18);vertical-align:-1px}
+#partWrap{background:rgba(0,0,0,.16)}
+.custbox{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:2px 0}
+.custbox .lab{font-size:12px;color:#6b7785;font-weight:600;margin-right:2px}
+.custbox button{height:30px;min-width:34px;padding:0 9px;border-radius:8px;border:1px solid var(--line);
+  background:#fff;font-size:14px;font-weight:600;color:#333}
+.custbox button.on{background:#e7f5ff;border-color:#1864ab;color:#1864ab}
+.custbox .step{display:flex;align-items:center;gap:10px}
+.custbox .step button{width:38px;height:32px;font-size:18px}
+.custbox .step b{min-width:2em;text-align:center;font-size:15px}
+.custbox .ci{flex:1;min-width:110px;height:32px;border:1px solid var(--line);border-radius:8px;
+  padding:0 9px;font-size:14px;background:#fff;color:#111}
+.custbox .okbtn{height:32px;padding:0 12px;border-radius:8px;border:1px solid #1864ab;
+  background:#e7f5ff;color:#1864ab;font-size:13px;font-weight:700}
+.chiprow{width:100%;display:flex;gap:6px;flex-wrap:wrap}
+.pnums.dim button,.ptypes.dim button{opacity:.42}
+.partstat .draft{font-size:13px;color:#2b8a3e;font-weight:700}
+.cfghint{font-size:12px;color:#6b7785;line-height:1.5;padding:2px 0}
+.fmtrow{display:flex;gap:8px}
+.fmtrow button{flex:1;height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;
+  font-size:13px;font-weight:600;color:#333;padding:0 4px}
+.fmtrow button.on{background:#e7f5ff;border-color:#1864ab;color:#1864ab}
+.wpsopts{display:flex;flex-direction:column;gap:8px}
+.wpsrow{display:flex;gap:8px}
+.wpsopts input{flex:1;min-width:0;height:38px;border:1px solid var(--line);border-radius:9px;
+  padding:0 10px;font-size:15px;background:#fff;color:#111}
+.wpshint{font-size:12px;color:#6b7785;line-height:1.45}
+.sheetBtns button{font-size:14px;padding:0 6px}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatches button{width:34px;height:34px;border-radius:9px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.swatches button.on{box-shadow:0 0 0 2px #1864ab}
+#toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(0,0,0,.82);color:#fff;
+  padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99}
+#toast.on{opacity:1}
+@media (max-height:559px){
+  header{display:flex;align-items:center;gap:8px;
+    padding:calc(4px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 4px calc(10px + env(safe-area-inset-left))}
+  .bar1{flex:1;margin:0}
+  .t1{display:block;font-size:12px}
+  .tools button{width:28px;height:28px}
+  .cat{height:30px;font-size:13px}
+  .acts button{height:36px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar1">
+    <div class="t1">威工四织 · 织造车间台位表</div>
+    <div class="tools">
+      <button id="zo" aria-label="缩小">－</button>
+      <button id="zi" aria-label="放大">＋</button>
+      <button id="zfit" aria-label="适应屏幕">适</button>
+      <button id="eraserBtn" aria-label="橡皮" title="橡皮：点台位擦掉这台车的全部标记">擦</button>
+      <button id="undoBtn" aria-label="撤销" title="撤销上一步">撤</button>
+    </div>
+  </div>
+</header>
+<main id="wrap">
+<svg id="chart" viewBox="0 0 400.00 258.80" width="400.00" height="258.80" xmlns="http://www.w3.org/2000/svg"><g id="cells"><g class="pos" data-code="G322" data-num="322" data-x="4.00" data-y="4.00" data-w="19.60" data-h="11.40"><rect class="bg" x="4.00" y="4.00" width="19.60" height="11.40"/><text x="13.80" y="8.32">G322</text><circle class="cnt" cx="21.70" cy="5.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G320" data-num="320" data-x="23.60" data-y="4.00" data-w="19.60" data-h="11.40"><rect class="bg" x="23.60" y="4.00" width="19.60" height="11.40"/><text x="33.40" y="8.32">G320</text><circle class="cnt" cx="41.30" cy="5.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G318" data-num="318" data-x="43.20" data-y="4.00" data-w="19.60" data-h="11.40"><rect class="bg" x="43.20" y="4.00" width="19.60" height="11.40"/><text x="53.00" y="8.32">G318</text><circle class="cnt" cx="60.90" cy="5.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G316" data-num="316" data-x="62.80" data-y="4.00" data-w="19.60" data-h="11.40"><rect class="bg" x="62.80" y="4.00" width="19.60" height="11.40"/><text x="72.60" y="8.32">G316</text><circle class="cnt" cx="80.50" cy="5.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G314" data-num="314" data-x="82.40" data-y="4.00" data-w="19.60" data-h="11.40"><rect class="bg" x="82.40" y="4.00" width="19.60" height="11.40"/><text x="92.20" y="8.32">G314</text><circle class="cnt" cx="100.10" cy="5.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G312" data-num="312" data-x="102.00" data-y="4.00" data-w="19.60" data-h="11.40"><rect class="bg" x="102.00" y="4.00" width="19.60" height="11.40"/><text x="111.80" y="8.32">G312</text><circle class="cnt" cx="119.70" cy="5.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G321" data-num="321" data-x="4.00" data-y="15.40" data-w="19.60" data-h="11.40"><rect class="bg" x="4.00" y="15.40" width="19.60" height="11.40"/><text x="13.80" y="19.72">G321</text><circle class="cnt" cx="21.70" cy="17.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G319" data-num="319" data-x="23.60" data-y="15.40" data-w="19.60" data-h="11.40"><rect class="bg" x="23.60" y="15.40" width="19.60" height="11.40"/><text x="33.40" y="19.72">G319</text><circle class="cnt" cx="41.30" cy="17.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G317" data-num="317" data-x="43.20" data-y="15.40" data-w="19.60" data-h="11.40"><rect class="bg" x="43.20" y="15.40" width="19.60" height="11.40"/><text x="53.00" y="19.72">G317</text><circle class="cnt" cx="60.90" cy="17.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G315" data-num="315" data-x="62.80" data-y="15.40" data-w="19.60" data-h="11.40"><rect class="bg" x="62.80" y="15.40" width="19.60" height="11.40"/><text x="72.60" y="19.72">G315</text><circle class="cnt" cx="80.50" cy="17.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G313" data-num="313" data-x="82.40" data-y="15.40" data-w="19.60" data-h="11.40"><rect class="bg" x="82.40" y="15.40" width="19.60" height="11.40"/><text x="92.20" y="19.72">G313</text><circle class="cnt" cx="100.10" cy="17.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G311" data-num="311" data-x="102.00" data-y="15.40" data-w="19.60" data-h="11.40"><rect class="bg" x="102.00" y="15.40" width="19.60" height="11.40"/><text x="111.80" y="19.72">G311</text><circle class="cnt" cx="119.70" cy="17.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G280" data-num="280" data-x="4.00" data-y="26.80" data-w="19.60" data-h="11.40"><rect class="bg" x="4.00" y="26.80" width="19.60" height="11.40"/><text x="13.80" y="31.12">G280</text><circle class="cnt" cx="21.70" cy="28.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G282" data-num="282" data-x="23.60" data-y="26.80" data-w="19.60" data-h="11.40"><rect class="bg" x="23.60" y="26.80" width="19.60" height="11.40"/><text x="33.40" y="31.12">G282</text><circle class="cnt" cx="41.30" cy="28.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G284" data-num="284" data-x="43.20" data-y="26.80" data-w="19.60" data-h="11.40"><rect class="bg" x="43.20" y="26.80" width="19.60" height="11.40"/><text x="53.00" y="31.12">G284</text><circle class="cnt" cx="60.90" cy="28.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G286" data-num="286" data-x="62.80" data-y="26.80" data-w="19.60" data-h="11.40"><rect class="bg" x="62.80" y="26.80" width="19.60" height="11.40"/><text x="72.60" y="31.12">G286</text><circle class="cnt" cx="80.50" cy="28.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G288" data-num="288" data-x="82.40" data-y="26.80" data-w="19.60" data-h="11.40"><rect class="bg" x="82.40" y="26.80" width="19.60" height="11.40"/><text x="92.20" y="31.12">G288</text><circle class="cnt" cx="100.10" cy="28.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G290" data-num="290" data-x="102.00" data-y="26.80" data-w="19.60" data-h="11.40"><rect class="bg" x="102.00" y="26.80" width="19.60" height="11.40"/><text x="111.80" y="31.12">G290</text><circle class="cnt" cx="119.70" cy="28.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G279" data-num="279" data-x="4.00" data-y="38.20" data-w="19.60" data-h="11.40"><rect class="bg" x="4.00" y="38.20" width="19.60" height="11.40"/><text x="13.80" y="42.52">G279</text><circle class="cnt" cx="21.70" cy="40.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G281" data-num="281" data-x="23.60" data-y="38.20" data-w="19.60" data-h="11.40"><rect class="bg" x="23.60" y="38.20" width="19.60" height="11.40"/><text x="33.40" y="42.52">G281</text><circle class="cnt" cx="41.30" cy="40.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G283" data-num="283" data-x="43.20" data-y="38.20" data-w="19.60" data-h="11.40"><rect class="bg" x="43.20" y="38.20" width="19.60" height="11.40"/><text x="53.00" y="42.52">G283</text><circle class="cnt" cx="60.90" cy="40.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G285" data-num="285" data-x="62.80" data-y="38.20" data-w="19.60" data-h="11.40"><rect class="bg" x="62.80" y="38.20" width="19.60" height="11.40"/><text x="72.60" y="42.52">G285</text><circle class="cnt" cx="80.50" cy="40.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G287" data-num="287" data-x="82.40" data-y="38.20" data-w="19.60" data-h="11.40"><rect class="bg" x="82.40" y="38.20" width="19.60" height="11.40"/><text x="92.20" y="42.52">G287</text><circle class="cnt" cx="100.10" cy="40.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G289" data-num="289" data-x="102.00" data-y="38.20" data-w="19.60" data-h="11.40"><rect class="bg" x="102.00" y="38.20" width="19.60" height="11.40"/><text x="111.80" y="42.52">G289</text><circle class="cnt" cx="119.70" cy="40.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G278" data-num="278" data-x="4.00" data-y="49.60" data-w="19.60" data-h="11.40"><rect class="bg" x="4.00" y="49.60" width="19.60" height="11.40"/><text x="13.80" y="53.92">G278</text><circle class="cnt" cx="21.70" cy="51.50" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G276" data-num="276" data-x="23.60" data-y="49.60" data-w="19.60" data-h="11.40"><rect class="bg" x="23.60" y="49.60" width="19.60" height="11.40"/><text x="33.40" y="53.92">G276</text><circle class="cnt" cx="41.30" cy="51.50" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G274" data-num="274" data-x="43.20" data-y="49.60" data-w="19.60" data-h="11.40"><rect class="bg" x="43.20" y="49.60" width="19.60" height="11.40"/><text x="53.00" y="53.92">G274</text><circle class="cnt" cx="60.90" cy="51.50" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G272" data-num="272" data-x="62.80" data-y="49.60" data-w="19.60" data-h="11.40"><rect class="bg" x="62.80" y="49.60" width="19.60" height="11.40"/><text x="72.60" y="53.92">G272</text><circle class="cnt" cx="80.50" cy="51.50" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G270" data-num="270" data-x="82.40" data-y="49.60" data-w="19.60" data-h="11.40"><rect class="bg" x="82.40" y="49.60" width="19.60" height="11.40"/><text x="92.20" y="53.92">G270</text><circle class="cnt" cx="100.10" cy="51.50" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G268" data-num="268" data-x="102.00" data-y="49.60" data-w="19.60" data-h="11.40"><rect class="bg" x="102.00" y="49.60" width="19.60" height="11.40"/><text x="111.80" y="53.92">G268</text><circle class="cnt" cx="119.70" cy="51.50" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G277" data-num="277" data-x="4.00" data-y="61.00" data-w="19.60" data-h="11.40"><rect class="bg" x="4.00" y="61.00" width="19.60" height="11.40"/><text x="13.80" y="65.32">G277</text><circle class="cnt" cx="21.70" cy="62.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G275" data-num="275" data-x="23.60" data-y="61.00" data-w="19.60" data-h="11.40"><rect class="bg" x="23.60" y="61.00" width="19.60" height="11.40"/><text x="33.40" y="65.32">G275</text><circle class="cnt" cx="41.30" cy="62.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G273" data-num="273" data-x="43.20" data-y="61.00" data-w="19.60" data-h="11.40"><rect class="bg" x="43.20" y="61.00" width="19.60" height="11.40"/><text x="53.00" y="65.32">G273</text><circle class="cnt" cx="60.90" cy="62.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G271" data-num="271" data-x="62.80" data-y="61.00" data-w="19.60" data-h="11.40"><rect class="bg" x="62.80" y="61.00" width="19.60" height="11.40"/><text x="72.60" y="65.32">G271</text><circle class="cnt" cx="80.50" cy="62.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G269" data-num="269" data-x="82.40" data-y="61.00" data-w="19.60" data-h="11.40"><rect class="bg" x="82.40" y="61.00" width="19.60" height="11.40"/><text x="92.20" y="65.32">G269</text><circle class="cnt" cx="100.10" cy="62.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G267" data-num="267" data-x="102.00" data-y="61.00" data-w="19.60" data-h="11.40"><rect class="bg" x="102.00" y="61.00" width="19.60" height="11.40"/><text x="111.80" y="65.32">G267</text><circle class="cnt" cx="119.70" cy="62.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G236" data-num="236" data-x="4.00" data-y="72.40" data-w="19.60" data-h="11.40"><rect class="bg" x="4.00" y="72.40" width="19.60" height="11.40"/><text x="13.80" y="76.72">G236</text><circle class="cnt" cx="21.70" cy="74.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G238" data-num="238" data-x="23.60" data-y="72.40" data-w="19.60" data-h="11.40"><rect class="bg" x="23.60" y="72.40" width="19.60" height="11.40"/><text x="33.40" y="76.72">G238</text><circle class="cnt" cx="41.30" cy="74.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G240" data-num="240" data-x="43.20" data-y="72.40" data-w="19.60" data-h="11.40"><rect class="bg" x="43.20" y="72.40" width="19.60" height="11.40"/><text x="53.00" y="76.72">G240</text><circle class="cnt" cx="60.90" cy="74.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G242" data-num="242" data-x="62.80" data-y="72.40" data-w="19.60" data-h="11.40"><rect class="bg" x="62.80" y="72.40" width="19.60" height="11.40"/><text x="72.60" y="76.72">G242</text><circle class="cnt" cx="80.50" cy="74.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G244" data-num="244" data-x="82.40" data-y="72.40" data-w="19.60" data-h="11.40"><rect class="bg" x="82.40" y="72.40" width="19.60" height="11.40"/><text x="92.20" y="76.72">G244</text><circle class="cnt" cx="100.10" cy="74.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G246" data-num="246" data-x="102.00" data-y="72.40" data-w="19.60" data-h="11.40"><rect class="bg" x="102.00" y="72.40" width="19.60" height="11.40"/><text x="111.80" y="76.72">G246</text><circle class="cnt" cx="119.70" cy="74.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G235" data-num="235" data-x="4.00" data-y="83.80" data-w="19.60" data-h="11.40"><rect class="bg" x="4.00" y="83.80" width="19.60" height="11.40"/><text x="13.80" y="88.12">G235</text><circle class="cnt" cx="21.70" cy="85.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G237" data-num="237" data-x="23.60" data-y="83.80" data-w="19.60" data-h="11.40"><rect class="bg" x="23.60" y="83.80" width="19.60" height="11.40"/><text x="33.40" y="88.12">G237</text><circle class="cnt" cx="41.30" cy="85.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G239" data-num="239" data-x="43.20" data-y="83.80" data-w="19.60" data-h="11.40"><rect class="bg" x="43.20" y="83.80" width="19.60" height="11.40"/><text x="53.00" y="88.12">G239</text><circle class="cnt" cx="60.90" cy="85.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G241" data-num="241" data-x="62.80" data-y="83.80" data-w="19.60" data-h="11.40"><rect class="bg" x="62.80" y="83.80" width="19.60" height="11.40"/><text x="72.60" y="88.12">G241</text><circle class="cnt" cx="80.50" cy="85.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G243" data-num="243" data-x="82.40" data-y="83.80" data-w="19.60" data-h="11.40"><rect class="bg" x="82.40" y="83.80" width="19.60" height="11.40"/><text x="92.20" y="88.12">G243</text><circle class="cnt" cx="100.10" cy="85.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G245" data-num="245" data-x="102.00" data-y="83.80" data-w="19.60" data-h="11.40"><rect class="bg" x="102.00" y="83.80" width="19.60" height="11.40"/><text x="111.80" y="88.12">G245</text><circle class="cnt" cx="119.70" cy="85.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P234" data-num="234" data-x="4.00" data-y="95.20" data-w="19.60" data-h="5.70"><rect class="bg" x="4.00" y="95.20" width="19.60" height="5.70"/><text x="13.80" y="99.52">P234</text><circle class="cnt" cx="21.70" cy="97.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P232" data-num="232" data-x="23.60" data-y="95.20" data-w="19.60" data-h="5.70"><rect class="bg" x="23.60" y="95.20" width="19.60" height="5.70"/><text x="33.40" y="99.52">P232</text><circle class="cnt" cx="41.30" cy="97.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P230" data-num="230" data-x="43.20" data-y="95.20" data-w="19.60" data-h="5.70"><rect class="bg" x="43.20" y="95.20" width="19.60" height="5.70"/><text x="53.00" y="99.52">P230</text><circle class="cnt" cx="60.90" cy="97.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P228" data-num="228" data-x="62.80" data-y="95.20" data-w="19.60" data-h="5.70"><rect class="bg" x="62.80" y="95.20" width="19.60" height="5.70"/><text x="72.60" y="99.52">P228</text><circle class="cnt" cx="80.50" cy="97.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G226" data-num="226" data-x="82.40" data-y="95.20" data-w="19.60" data-h="5.70"><rect class="bg" x="82.40" y="95.20" width="19.60" height="5.70"/><text x="92.20" y="99.52">G226</text><circle class="cnt" cx="100.10" cy="97.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G224" data-num="224" data-x="102.00" data-y="95.20" data-w="19.60" data-h="5.70"><rect class="bg" x="102.00" y="95.20" width="19.60" height="5.70"/><text x="111.80" y="99.52">G224</text><circle class="cnt" cx="119.70" cy="97.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G310" data-num="310" data-x="141.20" data-y="4.00" data-w="19.60" data-h="11.40"><rect class="bg" x="141.20" y="4.00" width="19.60" height="11.40"/><text x="151.00" y="8.32">G310</text><circle class="cnt" cx="158.90" cy="5.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G308" data-num="308" data-x="160.80" data-y="4.00" data-w="19.60" data-h="11.40"><rect class="bg" x="160.80" y="4.00" width="19.60" height="11.40"/><text x="170.60" y="8.32">G308</text><circle class="cnt" cx="178.50" cy="5.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G306" data-num="306" data-x="180.40" data-y="4.00" data-w="19.60" data-h="11.40"><rect class="bg" x="180.40" y="4.00" width="19.60" height="11.40"/><text x="190.20" y="8.32">G306</text><circle class="cnt" cx="198.10" cy="5.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G304" data-num="304" data-x="200.00" data-y="4.00" data-w="19.60" data-h="11.40"><rect class="bg" x="200.00" y="4.00" width="19.60" height="11.40"/><text x="209.80" y="8.32">G304</text><circle class="cnt" cx="217.70" cy="5.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G302" data-num="302" data-x="219.60" data-y="4.00" data-w="19.60" data-h="11.40"><rect class="bg" x="219.60" y="4.00" width="19.60" height="11.40"/><text x="229.40" y="8.32">G302</text><circle class="cnt" cx="237.30" cy="5.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G309" data-num="309" data-x="141.20" data-y="15.40" data-w="19.60" data-h="11.40"><rect class="bg" x="141.20" y="15.40" width="19.60" height="11.40"/><text x="151.00" y="19.72">G309</text><circle class="cnt" cx="158.90" cy="17.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G307" data-num="307" data-x="160.80" data-y="15.40" data-w="19.60" data-h="11.40"><rect class="bg" x="160.80" y="15.40" width="19.60" height="11.40"/><text x="170.60" y="19.72">G307</text><circle class="cnt" cx="178.50" cy="17.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G305" data-num="305" data-x="180.40" data-y="15.40" data-w="19.60" data-h="11.40"><rect class="bg" x="180.40" y="15.40" width="19.60" height="11.40"/><text x="190.20" y="19.72">G305</text><circle class="cnt" cx="198.10" cy="17.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G303" data-num="303" data-x="200.00" data-y="15.40" data-w="19.60" data-h="11.40"><rect class="bg" x="200.00" y="15.40" width="19.60" height="11.40"/><text x="209.80" y="19.72">G303</text><circle class="cnt" cx="217.70" cy="17.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G301" data-num="301" data-x="219.60" data-y="15.40" data-w="19.60" data-h="11.40"><rect class="bg" x="219.60" y="15.40" width="19.60" height="11.40"/><text x="229.40" y="19.72">G301</text><circle class="cnt" cx="237.30" cy="17.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G292" data-num="292" data-x="141.20" data-y="26.80" data-w="19.60" data-h="11.40"><rect class="bg" x="141.20" y="26.80" width="19.60" height="11.40"/><text x="151.00" y="31.12">G292</text><circle class="cnt" cx="158.90" cy="28.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G294" data-num="294" data-x="160.80" data-y="26.80" data-w="19.60" data-h="11.40"><rect class="bg" x="160.80" y="26.80" width="19.60" height="11.40"/><text x="170.60" y="31.12">G294</text><circle class="cnt" cx="178.50" cy="28.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G296" data-num="296" data-x="180.40" data-y="26.80" data-w="19.60" data-h="11.40"><rect class="bg" x="180.40" y="26.80" width="19.60" height="11.40"/><text x="190.20" y="31.12">G296</text><circle class="cnt" cx="198.10" cy="28.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G298" data-num="298" data-x="200.00" data-y="26.80" data-w="19.60" data-h="11.40"><rect class="bg" x="200.00" y="26.80" width="19.60" height="11.40"/><text x="209.80" y="31.12">G298</text><circle class="cnt" cx="217.70" cy="28.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G300" data-num="300" data-x="219.60" data-y="26.80" data-w="19.60" data-h="11.40"><rect class="bg" x="219.60" y="26.80" width="19.60" height="11.40"/><text x="229.40" y="31.12">G300</text><circle class="cnt" cx="237.30" cy="28.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G291" data-num="291" data-x="141.20" data-y="38.20" data-w="19.60" data-h="11.40"><rect class="bg" x="141.20" y="38.20" width="19.60" height="11.40"/><text x="151.00" y="42.52">G291</text><circle class="cnt" cx="158.90" cy="40.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G293" data-num="293" data-x="160.80" data-y="38.20" data-w="19.60" data-h="11.40"><rect class="bg" x="160.80" y="38.20" width="19.60" height="11.40"/><text x="170.60" y="42.52">G293</text><circle class="cnt" cx="178.50" cy="40.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G295" data-num="295" data-x="180.40" data-y="38.20" data-w="19.60" data-h="11.40"><rect class="bg" x="180.40" y="38.20" width="19.60" height="11.40"/><text x="190.20" y="42.52">G295</text><circle class="cnt" cx="198.10" cy="40.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G297" data-num="297" data-x="200.00" data-y="38.20" data-w="19.60" data-h="11.40"><rect class="bg" x="200.00" y="38.20" width="19.60" height="11.40"/><text x="209.80" y="42.52">G297</text><circle class="cnt" cx="217.70" cy="40.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G299" data-num="299" data-x="219.60" data-y="38.20" data-w="19.60" data-h="11.40"><rect class="bg" x="219.60" y="38.20" width="19.60" height="11.40"/><text x="229.40" y="42.52">G299</text><circle class="cnt" cx="237.30" cy="40.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G266" data-num="266" data-x="141.20" data-y="49.60" data-w="19.60" data-h="11.40"><rect class="bg" x="141.20" y="49.60" width="19.60" height="11.40"/><text x="151.00" y="53.92">G266</text><circle class="cnt" cx="158.90" cy="51.50" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G264" data-num="264" data-x="160.80" data-y="49.60" data-w="19.60" data-h="11.40"><rect class="bg" x="160.80" y="49.60" width="19.60" height="11.40"/><text x="170.60" y="53.92">G264</text><circle class="cnt" cx="178.50" cy="51.50" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G262" data-num="262" data-x="180.40" data-y="49.60" data-w="19.60" data-h="11.40"><rect class="bg" x="180.40" y="49.60" width="19.60" height="11.40"/><text x="190.20" y="53.92">G262</text><circle class="cnt" cx="198.10" cy="51.50" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G260" data-num="260" data-x="200.00" data-y="49.60" data-w="19.60" data-h="11.40"><rect class="bg" x="200.00" y="49.60" width="19.60" height="11.40"/><text x="209.80" y="53.92">G260</text><circle class="cnt" cx="217.70" cy="51.50" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G258" data-num="258" data-x="219.60" data-y="49.60" data-w="19.60" data-h="11.40"><rect class="bg" x="219.60" y="49.60" width="19.60" height="11.40"/><text x="229.40" y="53.92">G258</text><circle class="cnt" cx="237.30" cy="51.50" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G265" data-num="265" data-x="141.20" data-y="61.00" data-w="19.60" data-h="11.40"><rect class="bg" x="141.20" y="61.00" width="19.60" height="11.40"/><text x="151.00" y="65.32">G265</text><circle class="cnt" cx="158.90" cy="62.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G263" data-num="263" data-x="160.80" data-y="61.00" data-w="19.60" data-h="11.40"><rect class="bg" x="160.80" y="61.00" width="19.60" height="11.40"/><text x="170.60" y="65.32">G263</text><circle class="cnt" cx="178.50" cy="62.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G261" data-num="261" data-x="180.40" data-y="61.00" data-w="19.60" data-h="11.40"><rect class="bg" x="180.40" y="61.00" width="19.60" height="11.40"/><text x="190.20" y="65.32">G261</text><circle class="cnt" cx="198.10" cy="62.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G259" data-num="259" data-x="200.00" data-y="61.00" data-w="19.60" data-h="11.40"><rect class="bg" x="200.00" y="61.00" width="19.60" height="11.40"/><text x="209.80" y="65.32">G259</text><circle class="cnt" cx="217.70" cy="62.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G257" data-num="257" data-x="219.60" data-y="61.00" data-w="19.60" data-h="11.40"><rect class="bg" x="219.60" y="61.00" width="19.60" height="11.40"/><text x="229.40" y="65.32">G257</text><circle class="cnt" cx="237.30" cy="62.90" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G248" data-num="248" data-x="141.20" data-y="72.40" data-w="19.60" data-h="11.40"><rect class="bg" x="141.20" y="72.40" width="19.60" height="11.40"/><text x="151.00" y="76.72">G248</text><circle class="cnt" cx="158.90" cy="74.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G250" data-num="250" data-x="160.80" data-y="72.40" data-w="19.60" data-h="11.40"><rect class="bg" x="160.80" y="72.40" width="19.60" height="11.40"/><text x="170.60" y="76.72">G250</text><circle class="cnt" cx="178.50" cy="74.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G252" data-num="252" data-x="180.40" data-y="72.40" data-w="19.60" data-h="11.40"><rect class="bg" x="180.40" y="72.40" width="19.60" height="11.40"/><text x="190.20" y="76.72">G252</text><circle class="cnt" cx="198.10" cy="74.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G254" data-num="254" data-x="200.00" data-y="72.40" data-w="19.60" data-h="11.40"><rect class="bg" x="200.00" y="72.40" width="19.60" height="11.40"/><text x="209.80" y="76.72">G254</text><circle class="cnt" cx="217.70" cy="74.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G256" data-num="256" data-x="219.60" data-y="72.40" data-w="19.60" data-h="11.40"><rect class="bg" x="219.60" y="72.40" width="19.60" height="11.40"/><text x="229.40" y="76.72">G256</text><circle class="cnt" cx="237.30" cy="74.30" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G247" data-num="247" data-x="141.20" data-y="83.80" data-w="19.60" data-h="11.40"><rect class="bg" x="141.20" y="83.80" width="19.60" height="11.40"/><text x="151.00" y="88.12">G247</text><circle class="cnt" cx="158.90" cy="85.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G249" data-num="249" data-x="160.80" data-y="83.80" data-w="19.60" data-h="11.40"><rect class="bg" x="160.80" y="83.80" width="19.60" height="11.40"/><text x="170.60" y="88.12">G249</text><circle class="cnt" cx="178.50" cy="85.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G251" data-num="251" data-x="180.40" data-y="83.80" data-w="19.60" data-h="11.40"><rect class="bg" x="180.40" y="83.80" width="19.60" height="11.40"/><text x="190.20" y="88.12">G251</text><circle class="cnt" cx="198.10" cy="85.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G253" data-num="253" data-x="200.00" data-y="83.80" data-w="19.60" data-h="11.40"><rect class="bg" x="200.00" y="83.80" width="19.60" height="11.40"/><text x="209.80" y="88.12">G253</text><circle class="cnt" cx="217.70" cy="85.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G255" data-num="255" data-x="219.60" data-y="83.80" data-w="19.60" data-h="11.40"><rect class="bg" x="219.60" y="83.80" width="19.60" height="11.40"/><text x="229.40" y="88.12">G255</text><circle class="cnt" cx="237.30" cy="85.70" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G222" data-num="222" data-x="141.20" data-y="95.20" data-w="19.60" data-h="5.70"><rect class="bg" x="141.20" y="95.20" width="19.60" height="5.70"/><text x="151.00" y="99.52">G222</text><circle class="cnt" cx="158.90" cy="97.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G220" data-num="220" data-x="160.80" data-y="95.20" data-w="19.60" data-h="5.70"><rect class="bg" x="160.80" y="95.20" width="19.60" height="5.70"/><text x="170.60" y="99.52">G220</text><circle class="cnt" cx="178.50" cy="97.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G218" data-num="218" data-x="180.40" data-y="95.20" data-w="19.60" data-h="5.70"><rect class="bg" x="180.40" y="95.20" width="19.60" height="5.70"/><text x="190.20" y="99.52">G218</text><circle class="cnt" cx="198.10" cy="97.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G216" data-num="216" data-x="200.00" data-y="95.20" data-w="19.60" data-h="5.70"><rect class="bg" x="200.00" y="95.20" width="19.60" height="5.70"/><text x="209.80" y="99.52">G216</text><circle class="cnt" cx="217.70" cy="97.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G214" data-num="214" data-x="219.60" data-y="95.20" data-w="19.60" data-h="5.70"><rect class="bg" x="219.60" y="95.20" width="19.60" height="5.70"/><text x="229.40" y="99.52">G214</text><circle class="cnt" cx="237.30" cy="97.10" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T233" data-num="233" data-x="4.00" data-y="112.30" data-w="19.60" data-h="11.40"><rect class="bg" x="4.00" y="112.30" width="19.60" height="11.40"/><text x="13.80" y="116.62">T233</text><circle class="cnt" cx="21.70" cy="114.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T231" data-num="231" data-x="23.60" data-y="112.30" data-w="19.60" data-h="11.40"><rect class="bg" x="23.60" y="112.30" width="19.60" height="11.40"/><text x="33.40" y="116.62">T231</text><circle class="cnt" cx="41.30" cy="114.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T229" data-num="229" data-x="43.20" data-y="112.30" data-w="19.60" data-h="11.40"><rect class="bg" x="43.20" y="112.30" width="19.60" height="11.40"/><text x="53.00" y="116.62">T229</text><circle class="cnt" cx="60.90" cy="114.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T227" data-num="227" data-x="62.80" data-y="112.30" data-w="19.60" data-h="11.40"><rect class="bg" x="62.80" y="112.30" width="19.60" height="11.40"/><text x="72.60" y="116.62">T227</text><circle class="cnt" cx="80.50" cy="114.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T225" data-num="225" data-x="82.40" data-y="112.30" data-w="19.60" data-h="11.40"><rect class="bg" x="82.40" y="112.30" width="19.60" height="11.40"/><text x="92.20" y="116.62">T225</text><circle class="cnt" cx="100.10" cy="114.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T223" data-num="223" data-x="102.00" data-y="112.30" data-w="19.60" data-h="11.40"><rect class="bg" x="102.00" y="112.30" width="19.60" height="11.40"/><text x="111.80" y="116.62">T223</text><circle class="cnt" cx="119.70" cy="114.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T192" data-num="192" data-x="4.00" data-y="123.70" data-w="19.60" data-h="11.40"><rect class="bg" x="4.00" y="123.70" width="19.60" height="11.40"/><text x="13.80" y="128.02">T192</text><circle class="cnt" cx="21.70" cy="125.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T194" data-num="194" data-x="23.60" data-y="123.70" data-w="19.60" data-h="11.40"><rect class="bg" x="23.60" y="123.70" width="19.60" height="11.40"/><text x="33.40" y="128.02">T194</text><circle class="cnt" cx="41.30" cy="125.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T196" data-num="196" data-x="43.20" data-y="123.70" data-w="19.60" data-h="11.40"><rect class="bg" x="43.20" y="123.70" width="19.60" height="11.40"/><text x="53.00" y="128.02">T196</text><circle class="cnt" cx="60.90" cy="125.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T198" data-num="198" data-x="62.80" data-y="123.70" data-w="19.60" data-h="11.40"><rect class="bg" x="62.80" y="123.70" width="19.60" height="11.40"/><text x="72.60" y="128.02">T198</text><circle class="cnt" cx="80.50" cy="125.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T200" data-num="200" data-x="82.40" data-y="123.70" data-w="19.60" data-h="11.40"><rect class="bg" x="82.40" y="123.70" width="19.60" height="11.40"/><text x="92.20" y="128.02">T200</text><circle class="cnt" cx="100.10" cy="125.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T202" data-num="202" data-x="102.00" data-y="123.70" data-w="19.60" data-h="11.40"><rect class="bg" x="102.00" y="123.70" width="19.60" height="11.40"/><text x="111.80" y="128.02">T202</text><circle class="cnt" cx="119.70" cy="125.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T191" data-num="191" data-x="4.00" data-y="135.10" data-w="19.60" data-h="11.40"><rect class="bg" x="4.00" y="135.10" width="19.60" height="11.40"/><text x="13.80" y="139.42">T191</text><circle class="cnt" cx="21.70" cy="137.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T193" data-num="193" data-x="23.60" data-y="135.10" data-w="19.60" data-h="11.40"><rect class="bg" x="23.60" y="135.10" width="19.60" height="11.40"/><text x="33.40" y="139.42">T193</text><circle class="cnt" cx="41.30" cy="137.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T195" data-num="195" data-x="43.20" data-y="135.10" data-w="19.60" data-h="11.40"><rect class="bg" x="43.20" y="135.10" width="19.60" height="11.40"/><text x="53.00" y="139.42">T195</text><circle class="cnt" cx="60.90" cy="137.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T197" data-num="197" data-x="62.80" data-y="135.10" data-w="19.60" data-h="11.40"><rect class="bg" x="62.80" y="135.10" width="19.60" height="11.40"/><text x="72.60" y="139.42">T197</text><circle class="cnt" cx="80.50" cy="137.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T199" data-num="199" data-x="82.40" data-y="135.10" data-w="19.60" data-h="11.40"><rect class="bg" x="82.40" y="135.10" width="19.60" height="11.40"/><text x="92.20" y="139.42">T199</text><circle class="cnt" cx="100.10" cy="137.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T201" data-num="201" data-x="102.00" data-y="135.10" data-w="19.60" data-h="11.40"><rect class="bg" x="102.00" y="135.10" width="19.60" height="11.40"/><text x="111.80" y="139.42">T201</text><circle class="cnt" cx="119.70" cy="137.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T190" data-num="190" data-x="4.00" data-y="146.50" data-w="19.60" data-h="11.40"><rect class="bg" x="4.00" y="146.50" width="19.60" height="11.40"/><text x="13.80" y="150.82">T190</text><circle class="cnt" cx="21.70" cy="148.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T188" data-num="188" data-x="23.60" data-y="146.50" data-w="19.60" data-h="11.40"><rect class="bg" x="23.60" y="146.50" width="19.60" height="11.40"/><text x="33.40" y="150.82">T188</text><circle class="cnt" cx="41.30" cy="148.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T186" data-num="186" data-x="43.20" data-y="146.50" data-w="19.60" data-h="11.40"><rect class="bg" x="43.20" y="146.50" width="19.60" height="11.40"/><text x="53.00" y="150.82">T186</text><circle class="cnt" cx="60.90" cy="148.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T184" data-num="184" data-x="62.80" data-y="146.50" data-w="19.60" data-h="11.40"><rect class="bg" x="62.80" y="146.50" width="19.60" height="11.40"/><text x="72.60" y="150.82">T184</text><circle class="cnt" cx="80.50" cy="148.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T182" data-num="182" data-x="82.40" data-y="146.50" data-w="19.60" data-h="11.40"><rect class="bg" x="82.40" y="146.50" width="19.60" height="11.40"/><text x="92.20" y="150.82">T182</text><circle class="cnt" cx="100.10" cy="148.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T180" data-num="180" data-x="102.00" data-y="146.50" data-w="19.60" data-h="11.40"><rect class="bg" x="102.00" y="146.50" width="19.60" height="11.40"/><text x="111.80" y="150.82">T180</text><circle class="cnt" cx="119.70" cy="148.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D189" data-num="189" data-x="4.00" data-y="157.90" data-w="19.60" data-h="11.40"><rect class="bg" x="4.00" y="157.90" width="19.60" height="11.40"/><text x="13.80" y="162.22">D189</text><circle class="cnt" cx="21.70" cy="159.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D187" data-num="187" data-x="23.60" data-y="157.90" data-w="19.60" data-h="11.40"><rect class="bg" x="23.60" y="157.90" width="19.60" height="11.40"/><text x="33.40" y="162.22">D187</text><circle class="cnt" cx="41.30" cy="159.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D185" data-num="185" data-x="43.20" data-y="157.90" data-w="19.60" data-h="11.40"><rect class="bg" x="43.20" y="157.90" width="19.60" height="11.40"/><text x="53.00" y="162.22">D185</text><circle class="cnt" cx="60.90" cy="159.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D183" data-num="183" data-x="62.80" data-y="157.90" data-w="19.60" data-h="11.40"><rect class="bg" x="62.80" y="157.90" width="19.60" height="11.40"/><text x="72.60" y="162.22">D183</text><circle class="cnt" cx="80.50" cy="159.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D181" data-num="181" data-x="82.40" data-y="157.90" data-w="19.60" data-h="11.40"><rect class="bg" x="82.40" y="157.90" width="19.60" height="11.40"/><text x="92.20" y="162.22">D181</text><circle class="cnt" cx="100.10" cy="159.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D179" data-num="179" data-x="102.00" data-y="157.90" data-w="19.60" data-h="11.40"><rect class="bg" x="102.00" y="157.90" width="19.60" height="11.40"/><text x="111.80" y="162.22">D179</text><circle class="cnt" cx="119.70" cy="159.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D116" data-num="116" data-x="4.00" data-y="169.30" data-w="19.60" data-h="11.40"><rect class="bg" x="4.00" y="169.30" width="19.60" height="11.40"/><text x="13.80" y="173.62">D116</text><circle class="cnt" cx="21.70" cy="171.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D118" data-num="118" data-x="23.60" data-y="169.30" data-w="19.60" data-h="11.40"><rect class="bg" x="23.60" y="169.30" width="19.60" height="11.40"/><text x="33.40" y="173.62">D118</text><circle class="cnt" cx="41.30" cy="171.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D120" data-num="120" data-x="43.20" data-y="169.30" data-w="19.60" data-h="11.40"><rect class="bg" x="43.20" y="169.30" width="19.60" height="11.40"/><text x="53.00" y="173.62">D120</text><circle class="cnt" cx="60.90" cy="171.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D122" data-num="122" data-x="62.80" data-y="169.30" data-w="19.60" data-h="11.40"><rect class="bg" x="62.80" y="169.30" width="19.60" height="11.40"/><text x="72.60" y="173.62">D122</text><circle class="cnt" cx="80.50" cy="171.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D124" data-num="124" data-x="82.40" data-y="169.30" data-w="19.60" data-h="11.40"><rect class="bg" x="82.40" y="169.30" width="19.60" height="11.40"/><text x="92.20" y="173.62">D124</text><circle class="cnt" cx="100.10" cy="171.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D126" data-num="126" data-x="102.00" data-y="169.30" data-w="19.60" data-h="11.40"><rect class="bg" x="102.00" y="169.30" width="19.60" height="11.40"/><text x="111.80" y="173.62">D126</text><circle class="cnt" cx="119.70" cy="171.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D115" data-num="115" data-x="4.00" data-y="180.70" data-w="19.60" data-h="11.40"><rect class="bg" x="4.00" y="180.70" width="19.60" height="11.40"/><text x="13.80" y="185.02">D115</text><circle class="cnt" cx="21.70" cy="182.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D117" data-num="117" data-x="23.60" data-y="180.70" data-w="19.60" data-h="11.40"><rect class="bg" x="23.60" y="180.70" width="19.60" height="11.40"/><text x="33.40" y="185.02">D117</text><circle class="cnt" cx="41.30" cy="182.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D119" data-num="119" data-x="43.20" data-y="180.70" data-w="19.60" data-h="11.40"><rect class="bg" x="43.20" y="180.70" width="19.60" height="11.40"/><text x="53.00" y="185.02">D119</text><circle class="cnt" cx="60.90" cy="182.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D121" data-num="121" data-x="62.80" data-y="180.70" data-w="19.60" data-h="11.40"><rect class="bg" x="62.80" y="180.70" width="19.60" height="11.40"/><text x="72.60" y="185.02">D121</text><circle class="cnt" cx="80.50" cy="182.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D123" data-num="123" data-x="82.40" data-y="180.70" data-w="19.60" data-h="11.40"><rect class="bg" x="82.40" y="180.70" width="19.60" height="11.40"/><text x="92.20" y="185.02">D123</text><circle class="cnt" cx="100.10" cy="182.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D125" data-num="125" data-x="102.00" data-y="180.70" data-w="19.60" data-h="11.40"><rect class="bg" x="102.00" y="180.70" width="19.60" height="11.40"/><text x="111.80" y="185.02">D125</text><circle class="cnt" cx="119.70" cy="182.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D114" data-num="114" data-x="4.00" data-y="192.10" data-w="19.60" data-h="11.40"><rect class="bg" x="4.00" y="192.10" width="19.60" height="11.40"/><text x="13.80" y="196.42">D114</text><circle class="cnt" cx="21.70" cy="194.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D112" data-num="112" data-x="23.60" data-y="192.10" data-w="19.60" data-h="11.40"><rect class="bg" x="23.60" y="192.10" width="19.60" height="11.40"/><text x="33.40" y="196.42">D112</text><circle class="cnt" cx="41.30" cy="194.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D110" data-num="110" data-x="43.20" data-y="192.10" data-w="19.60" data-h="11.40"><rect class="bg" x="43.20" y="192.10" width="19.60" height="11.40"/><text x="53.00" y="196.42">D110</text><circle class="cnt" cx="60.90" cy="194.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D108" data-num="108" data-x="62.80" data-y="192.10" data-w="19.60" data-h="11.40"><rect class="bg" x="62.80" y="192.10" width="19.60" height="11.40"/><text x="72.60" y="196.42">D108</text><circle class="cnt" cx="80.50" cy="194.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D106" data-num="106" data-x="82.40" data-y="192.10" data-w="19.60" data-h="11.40"><rect class="bg" x="82.40" y="192.10" width="19.60" height="11.40"/><text x="92.20" y="196.42">D106</text><circle class="cnt" cx="100.10" cy="194.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D104" data-num="104" data-x="102.00" data-y="192.10" data-w="19.60" data-h="11.40"><rect class="bg" x="102.00" y="192.10" width="19.60" height="11.40"/><text x="111.80" y="196.42">D104</text><circle class="cnt" cx="119.70" cy="194.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D113" data-num="113" data-x="4.00" data-y="203.50" data-w="19.60" data-h="11.40"><rect class="bg" x="4.00" y="203.50" width="19.60" height="11.40"/><text x="13.80" y="207.82">D113</text><circle class="cnt" cx="21.70" cy="205.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D111" data-num="111" data-x="23.60" data-y="203.50" data-w="19.60" data-h="11.40"><rect class="bg" x="23.60" y="203.50" width="19.60" height="11.40"/><text x="33.40" y="207.82">D111</text><circle class="cnt" cx="41.30" cy="205.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D109" data-num="109" data-x="43.20" data-y="203.50" data-w="19.60" data-h="11.40"><rect class="bg" x="43.20" y="203.50" width="19.60" height="11.40"/><text x="53.00" y="207.82">D109</text><circle class="cnt" cx="60.90" cy="205.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D107" data-num="107" data-x="62.80" data-y="203.50" data-w="19.60" data-h="11.40"><rect class="bg" x="62.80" y="203.50" width="19.60" height="11.40"/><text x="72.60" y="207.82">D107</text><circle class="cnt" cx="80.50" cy="205.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D105" data-num="105" data-x="82.40" data-y="203.50" data-w="19.60" data-h="11.40"><rect class="bg" x="82.40" y="203.50" width="19.60" height="11.40"/><text x="92.20" y="207.82">D105</text><circle class="cnt" cx="100.10" cy="205.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D103" data-num="103" data-x="102.00" data-y="203.50" data-w="19.60" data-h="11.40"><rect class="bg" x="102.00" y="203.50" width="19.60" height="11.40"/><text x="111.80" y="207.82">D103</text><circle class="cnt" cx="119.70" cy="205.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D040" data-num="40" data-x="4.00" data-y="214.90" data-w="19.60" data-h="11.40"><rect class="bg" x="4.00" y="214.90" width="19.60" height="11.40"/><text x="13.80" y="219.22">D040</text><circle class="cnt" cx="21.70" cy="216.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D042" data-num="42" data-x="23.60" data-y="214.90" data-w="19.60" data-h="11.40"><rect class="bg" x="23.60" y="214.90" width="19.60" height="11.40"/><text x="33.40" y="219.22">D042</text><circle class="cnt" cx="41.30" cy="216.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D044" data-num="44" data-x="43.20" data-y="214.90" data-w="19.60" data-h="11.40"><rect class="bg" x="43.20" y="214.90" width="19.60" height="11.40"/><text x="53.00" y="219.22">D044</text><circle class="cnt" cx="60.90" cy="216.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D046" data-num="46" data-x="62.80" data-y="214.90" data-w="19.60" data-h="11.40"><rect class="bg" x="62.80" y="214.90" width="19.60" height="11.40"/><text x="72.60" y="219.22">D046</text><circle class="cnt" cx="80.50" cy="216.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D048" data-num="48" data-x="82.40" data-y="214.90" data-w="19.60" data-h="11.40"><rect class="bg" x="82.40" y="214.90" width="19.60" height="11.40"/><text x="92.20" y="219.22">D048</text><circle class="cnt" cx="100.10" cy="216.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D050" data-num="50" data-x="102.00" data-y="214.90" data-w="19.60" data-h="11.40"><rect class="bg" x="102.00" y="214.90" width="19.60" height="11.40"/><text x="111.80" y="219.22">D050</text><circle class="cnt" cx="119.70" cy="216.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D039" data-num="39" data-x="4.00" data-y="226.30" data-w="19.60" data-h="11.40"><rect class="bg" x="4.00" y="226.30" width="19.60" height="11.40"/><text x="13.80" y="230.62">D039</text><circle class="cnt" cx="21.70" cy="228.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D041" data-num="41" data-x="23.60" data-y="226.30" data-w="19.60" data-h="11.40"><rect class="bg" x="23.60" y="226.30" width="19.60" height="11.40"/><text x="33.40" y="230.62">D041</text><circle class="cnt" cx="41.30" cy="228.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D043" data-num="43" data-x="43.20" data-y="226.30" data-w="19.60" data-h="11.40"><rect class="bg" x="43.20" y="226.30" width="19.60" height="11.40"/><text x="53.00" y="230.62">D043</text><circle class="cnt" cx="60.90" cy="228.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D045" data-num="45" data-x="62.80" data-y="226.30" data-w="19.60" data-h="11.40"><rect class="bg" x="62.80" y="226.30" width="19.60" height="11.40"/><text x="72.60" y="230.62">D045</text><circle class="cnt" cx="80.50" cy="228.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D047" data-num="47" data-x="82.40" data-y="226.30" data-w="19.60" data-h="11.40"><rect class="bg" x="82.40" y="226.30" width="19.60" height="11.40"/><text x="92.20" y="230.62">D047</text><circle class="cnt" cx="100.10" cy="228.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D049" data-num="49" data-x="102.00" data-y="226.30" data-w="19.60" data-h="11.40"><rect class="bg" x="102.00" y="226.30" width="19.60" height="11.40"/><text x="111.80" y="230.62">D049</text><circle class="cnt" cx="119.70" cy="228.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D038" data-num="38" data-x="4.00" data-y="237.70" data-w="19.60" data-h="11.40"><rect class="bg" x="4.00" y="237.70" width="19.60" height="11.40"/><text x="13.80" y="242.02">D038</text><circle class="cnt" cx="21.70" cy="239.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D036" data-num="36" data-x="23.60" data-y="237.70" data-w="19.60" data-h="11.40"><rect class="bg" x="23.60" y="237.70" width="19.60" height="11.40"/><text x="33.40" y="242.02">D036</text><circle class="cnt" cx="41.30" cy="239.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D034" data-num="34" data-x="43.20" data-y="237.70" data-w="19.60" data-h="11.40"><rect class="bg" x="43.20" y="237.70" width="19.60" height="11.40"/><text x="53.00" y="242.02">D034</text><circle class="cnt" cx="60.90" cy="239.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D032" data-num="32" data-x="62.80" data-y="237.70" data-w="19.60" data-h="11.40"><rect class="bg" x="62.80" y="237.70" width="19.60" height="11.40"/><text x="72.60" y="242.02">D032</text><circle class="cnt" cx="80.50" cy="239.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D030" data-num="30" data-x="82.40" data-y="237.70" data-w="19.60" data-h="11.40"><rect class="bg" x="82.40" y="237.70" width="19.60" height="11.40"/><text x="92.20" y="242.02">D030</text><circle class="cnt" cx="100.10" cy="239.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D028" data-num="28" data-x="102.00" data-y="237.70" data-w="19.60" data-h="11.40"><rect class="bg" x="102.00" y="237.70" width="19.60" height="11.40"/><text x="111.80" y="242.02">D028</text><circle class="cnt" cx="119.70" cy="239.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D037" data-num="37" data-x="4.00" data-y="249.10" data-w="19.60" data-h="5.70"><rect class="bg" x="4.00" y="249.10" width="19.60" height="5.70"/><text x="13.80" y="253.42">D037</text><circle class="cnt" cx="21.70" cy="251.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D035" data-num="35" data-x="23.60" data-y="249.10" data-w="19.60" data-h="5.70"><rect class="bg" x="23.60" y="249.10" width="19.60" height="5.70"/><text x="33.40" y="253.42">D035</text><circle class="cnt" cx="41.30" cy="251.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D033" data-num="33" data-x="43.20" data-y="249.10" data-w="19.60" data-h="5.70"><rect class="bg" x="43.20" y="249.10" width="19.60" height="5.70"/><text x="53.00" y="253.42">D033</text><circle class="cnt" cx="60.90" cy="251.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D031" data-num="31" data-x="62.80" data-y="249.10" data-w="19.60" data-h="5.70"><rect class="bg" x="62.80" y="249.10" width="19.60" height="5.70"/><text x="72.60" y="253.42">D031</text><circle class="cnt" cx="80.50" cy="251.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D029" data-num="29" data-x="82.40" data-y="249.10" data-w="19.60" data-h="5.70"><rect class="bg" x="82.40" y="249.10" width="19.60" height="5.70"/><text x="92.20" y="253.42">D029</text><circle class="cnt" cx="100.10" cy="251.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D027" data-num="27" data-x="102.00" data-y="249.10" data-w="19.60" data-h="5.70"><rect class="bg" x="102.00" y="249.10" width="19.60" height="5.70"/><text x="111.80" y="253.42">D027</text><circle class="cnt" cx="119.70" cy="251.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T221" data-num="221" data-x="141.20" data-y="112.30" data-w="19.60" data-h="11.40"><rect class="bg" x="141.20" y="112.30" width="19.60" height="11.40"/><text x="151.00" y="116.62">T221</text><circle class="cnt" cx="158.90" cy="114.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T219" data-num="219" data-x="160.80" data-y="112.30" data-w="19.60" data-h="11.40"><rect class="bg" x="160.80" y="112.30" width="19.60" height="11.40"/><text x="170.60" y="116.62">T219</text><circle class="cnt" cx="178.50" cy="114.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T217" data-num="217" data-x="180.40" data-y="112.30" data-w="19.60" data-h="11.40"><rect class="bg" x="180.40" y="112.30" width="19.60" height="11.40"/><text x="190.20" y="116.62">T217</text><circle class="cnt" cx="198.10" cy="114.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T215" data-num="215" data-x="200.00" data-y="112.30" data-w="19.60" data-h="11.40"><rect class="bg" x="200.00" y="112.30" width="19.60" height="11.40"/><text x="209.80" y="116.62">T215</text><circle class="cnt" cx="217.70" cy="114.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T213" data-num="213" data-x="219.60" data-y="112.30" data-w="19.60" data-h="11.40"><rect class="bg" x="219.60" y="112.30" width="19.60" height="11.40"/><text x="229.40" y="116.62">T213</text><circle class="cnt" cx="237.30" cy="114.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T204" data-num="204" data-x="141.20" data-y="123.70" data-w="19.60" data-h="11.40"><rect class="bg" x="141.20" y="123.70" width="19.60" height="11.40"/><text x="151.00" y="128.02">T204</text><circle class="cnt" cx="158.90" cy="125.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T206" data-num="206" data-x="160.80" data-y="123.70" data-w="19.60" data-h="11.40"><rect class="bg" x="160.80" y="123.70" width="19.60" height="11.40"/><text x="170.60" y="128.02">T206</text><circle class="cnt" cx="178.50" cy="125.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T208" data-num="208" data-x="180.40" data-y="123.70" data-w="19.60" data-h="11.40"><rect class="bg" x="180.40" y="123.70" width="19.60" height="11.40"/><text x="190.20" y="128.02">T208</text><circle class="cnt" cx="198.10" cy="125.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T210" data-num="210" data-x="200.00" data-y="123.70" data-w="19.60" data-h="11.40"><rect class="bg" x="200.00" y="123.70" width="19.60" height="11.40"/><text x="209.80" y="128.02">T210</text><circle class="cnt" cx="217.70" cy="125.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T212" data-num="212" data-x="219.60" data-y="123.70" data-w="19.60" data-h="11.40"><rect class="bg" x="219.60" y="123.70" width="19.60" height="11.40"/><text x="229.40" y="128.02">T212</text><circle class="cnt" cx="237.30" cy="125.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T203" data-num="203" data-x="141.20" data-y="135.10" data-w="19.60" data-h="11.40"><rect class="bg" x="141.20" y="135.10" width="19.60" height="11.40"/><text x="151.00" y="139.42">T203</text><circle class="cnt" cx="158.90" cy="137.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T205" data-num="205" data-x="160.80" data-y="135.10" data-w="19.60" data-h="11.40"><rect class="bg" x="160.80" y="135.10" width="19.60" height="11.40"/><text x="170.60" y="139.42">T205</text><circle class="cnt" cx="178.50" cy="137.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T207" data-num="207" data-x="180.40" data-y="135.10" data-w="19.60" data-h="11.40"><rect class="bg" x="180.40" y="135.10" width="19.60" height="11.40"/><text x="190.20" y="139.42">T207</text><circle class="cnt" cx="198.10" cy="137.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T209" data-num="209" data-x="200.00" data-y="135.10" data-w="19.60" data-h="11.40"><rect class="bg" x="200.00" y="135.10" width="19.60" height="11.40"/><text x="209.80" y="139.42">T209</text><circle class="cnt" cx="217.70" cy="137.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T211" data-num="211" data-x="219.60" data-y="135.10" data-w="19.60" data-h="11.40"><rect class="bg" x="219.60" y="135.10" width="19.60" height="11.40"/><text x="229.40" y="139.42">T211</text><circle class="cnt" cx="237.30" cy="137.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T178" data-num="178" data-x="141.20" data-y="146.50" data-w="19.60" data-h="11.40"><rect class="bg" x="141.20" y="146.50" width="19.60" height="11.40"/><text x="151.00" y="150.82">T178</text><circle class="cnt" cx="158.90" cy="148.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T176" data-num="176" data-x="160.80" data-y="146.50" data-w="19.60" data-h="11.40"><rect class="bg" x="160.80" y="146.50" width="19.60" height="11.40"/><text x="170.60" y="150.82">T176</text><circle class="cnt" cx="178.50" cy="148.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T174" data-num="174" data-x="180.40" data-y="146.50" data-w="19.60" data-h="11.40"><rect class="bg" x="180.40" y="146.50" width="19.60" height="11.40"/><text x="190.20" y="150.82">T174</text><circle class="cnt" cx="198.10" cy="148.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T172" data-num="172" data-x="200.00" data-y="146.50" data-w="19.60" data-h="11.40"><rect class="bg" x="200.00" y="146.50" width="19.60" height="11.40"/><text x="209.80" y="150.82">T172</text><circle class="cnt" cx="217.70" cy="148.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="T170" data-num="170" data-x="219.60" data-y="146.50" data-w="19.60" data-h="11.40"><rect class="bg" x="219.60" y="146.50" width="19.60" height="11.40"/><text x="229.40" y="150.82">T170</text><circle class="cnt" cx="237.30" cy="148.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D177" data-num="177" data-x="141.20" data-y="157.90" data-w="19.60" data-h="11.40"><rect class="bg" x="141.20" y="157.90" width="19.60" height="11.40"/><text x="151.00" y="162.22">D177</text><circle class="cnt" cx="158.90" cy="159.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D175" data-num="175" data-x="160.80" data-y="157.90" data-w="19.60" data-h="11.40"><rect class="bg" x="160.80" y="157.90" width="19.60" height="11.40"/><text x="170.60" y="162.22">D175</text><circle class="cnt" cx="178.50" cy="159.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D173" data-num="173" data-x="180.40" data-y="157.90" data-w="19.60" data-h="11.40"><rect class="bg" x="180.40" y="157.90" width="19.60" height="11.40"/><text x="190.20" y="162.22">D173</text><circle class="cnt" cx="198.10" cy="159.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D171" data-num="171" data-x="200.00" data-y="157.90" data-w="19.60" data-h="11.40"><rect class="bg" x="200.00" y="157.90" width="19.60" height="11.40"/><text x="209.80" y="162.22">D171</text><circle class="cnt" cx="217.70" cy="159.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D169" data-num="169" data-x="219.60" data-y="157.90" data-w="19.60" data-h="11.40"><rect class="bg" x="219.60" y="157.90" width="19.60" height="11.40"/><text x="229.40" y="162.22">D169</text><circle class="cnt" cx="237.30" cy="159.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D128" data-num="128" data-x="141.20" data-y="169.30" data-w="19.60" data-h="11.40"><rect class="bg" x="141.20" y="169.30" width="19.60" height="11.40"/><text x="151.00" y="173.62">D128</text><circle class="cnt" cx="158.90" cy="171.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D130" data-num="130" data-x="160.80" data-y="169.30" data-w="19.60" data-h="11.40"><rect class="bg" x="160.80" y="169.30" width="19.60" height="11.40"/><text x="170.60" y="173.62">D130</text><circle class="cnt" cx="178.50" cy="171.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D132" data-num="132" data-x="180.40" data-y="169.30" data-w="19.60" data-h="11.40"><rect class="bg" x="180.40" y="169.30" width="19.60" height="11.40"/><text x="190.20" y="173.62">D132</text><circle class="cnt" cx="198.10" cy="171.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D134" data-num="134" data-x="200.00" data-y="169.30" data-w="19.60" data-h="11.40"><rect class="bg" x="200.00" y="169.30" width="19.60" height="11.40"/><text x="209.80" y="173.62">D134</text><circle class="cnt" cx="217.70" cy="171.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D136" data-num="136" data-x="219.60" data-y="169.30" data-w="19.60" data-h="11.40"><rect class="bg" x="219.60" y="169.30" width="19.60" height="11.40"/><text x="229.40" y="173.62">D136</text><circle class="cnt" cx="237.30" cy="171.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D127" data-num="127" data-x="141.20" data-y="180.70" data-w="19.60" data-h="11.40"><rect class="bg" x="141.20" y="180.70" width="19.60" height="11.40"/><text x="151.00" y="185.02">D127</text><circle class="cnt" cx="158.90" cy="182.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D129" data-num="129" data-x="160.80" data-y="180.70" data-w="19.60" data-h="11.40"><rect class="bg" x="160.80" y="180.70" width="19.60" height="11.40"/><text x="170.60" y="185.02">D129</text><circle class="cnt" cx="178.50" cy="182.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D131" data-num="131" data-x="180.40" data-y="180.70" data-w="19.60" data-h="11.40"><rect class="bg" x="180.40" y="180.70" width="19.60" height="11.40"/><text x="190.20" y="185.02">D131</text><circle class="cnt" cx="198.10" cy="182.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D133" data-num="133" data-x="200.00" data-y="180.70" data-w="19.60" data-h="11.40"><rect class="bg" x="200.00" y="180.70" width="19.60" height="11.40"/><text x="209.80" y="185.02">D133</text><circle class="cnt" cx="217.70" cy="182.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D135" data-num="135" data-x="219.60" data-y="180.70" data-w="19.60" data-h="11.40"><rect class="bg" x="219.60" y="180.70" width="19.60" height="11.40"/><text x="229.40" y="185.02">D135</text><circle class="cnt" cx="237.30" cy="182.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D102" data-num="102" data-x="141.20" data-y="192.10" data-w="19.60" data-h="11.40"><rect class="bg" x="141.20" y="192.10" width="19.60" height="11.40"/><text x="151.00" y="196.42">D102</text><circle class="cnt" cx="158.90" cy="194.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D100" data-num="100" data-x="160.80" data-y="192.10" data-w="19.60" data-h="11.40"><rect class="bg" x="160.80" y="192.10" width="19.60" height="11.40"/><text x="170.60" y="196.42">D100</text><circle class="cnt" cx="178.50" cy="194.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D098" data-num="98" data-x="180.40" data-y="192.10" data-w="19.60" data-h="11.40"><rect class="bg" x="180.40" y="192.10" width="19.60" height="11.40"/><text x="190.20" y="196.42">D098</text><circle class="cnt" cx="198.10" cy="194.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D096" data-num="96" data-x="200.00" data-y="192.10" data-w="19.60" data-h="11.40"><rect class="bg" x="200.00" y="192.10" width="19.60" height="11.40"/><text x="209.80" y="196.42">D096</text><circle class="cnt" cx="217.70" cy="194.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D094" data-num="94" data-x="219.60" data-y="192.10" data-w="19.60" data-h="11.40"><rect class="bg" x="219.60" y="192.10" width="19.60" height="11.40"/><text x="229.40" y="196.42">D094</text><circle class="cnt" cx="237.30" cy="194.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D101" data-num="101" data-x="141.20" data-y="203.50" data-w="19.60" data-h="11.40"><rect class="bg" x="141.20" y="203.50" width="19.60" height="11.40"/><text x="151.00" y="207.82">D101</text><circle class="cnt" cx="158.90" cy="205.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D099" data-num="99" data-x="160.80" data-y="203.50" data-w="19.60" data-h="11.40"><rect class="bg" x="160.80" y="203.50" width="19.60" height="11.40"/><text x="170.60" y="207.82">D099</text><circle class="cnt" cx="178.50" cy="205.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D097" data-num="97" data-x="180.40" data-y="203.50" data-w="19.60" data-h="11.40"><rect class="bg" x="180.40" y="203.50" width="19.60" height="11.40"/><text x="190.20" y="207.82">D097</text><circle class="cnt" cx="198.10" cy="205.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D095" data-num="95" data-x="200.00" data-y="203.50" data-w="19.60" data-h="11.40"><rect class="bg" x="200.00" y="203.50" width="19.60" height="11.40"/><text x="209.80" y="207.82">D095</text><circle class="cnt" cx="217.70" cy="205.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D093" data-num="93" data-x="219.60" data-y="203.50" data-w="19.60" data-h="11.40"><rect class="bg" x="219.60" y="203.50" width="19.60" height="11.40"/><text x="229.40" y="207.82">D093</text><circle class="cnt" cx="237.30" cy="205.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D052" data-num="52" data-x="141.20" data-y="214.90" data-w="19.60" data-h="11.40"><rect class="bg" x="141.20" y="214.90" width="19.60" height="11.40"/><text x="151.00" y="219.22">D052</text><circle class="cnt" cx="158.90" cy="216.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D054" data-num="54" data-x="160.80" data-y="214.90" data-w="19.60" data-h="11.40"><rect class="bg" x="160.80" y="214.90" width="19.60" height="11.40"/><text x="170.60" y="219.22">D054</text><circle class="cnt" cx="178.50" cy="216.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D056" data-num="56" data-x="180.40" data-y="214.90" data-w="19.60" data-h="11.40"><rect class="bg" x="180.40" y="214.90" width="19.60" height="11.40"/><text x="190.20" y="219.22">D056</text><circle class="cnt" cx="198.10" cy="216.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D058" data-num="58" data-x="200.00" data-y="214.90" data-w="19.60" data-h="11.40"><rect class="bg" x="200.00" y="214.90" width="19.60" height="11.40"/><text x="209.80" y="219.22">D058</text><circle class="cnt" cx="217.70" cy="216.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D060" data-num="60" data-x="219.60" data-y="214.90" data-w="19.60" data-h="11.40"><rect class="bg" x="219.60" y="214.90" width="19.60" height="11.40"/><text x="229.40" y="219.22">D060</text><circle class="cnt" cx="237.30" cy="216.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D051" data-num="51" data-x="141.20" data-y="226.30" data-w="19.60" data-h="11.40"><rect class="bg" x="141.20" y="226.30" width="19.60" height="11.40"/><text x="151.00" y="230.62">D051</text><circle class="cnt" cx="158.90" cy="228.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D053" data-num="53" data-x="160.80" data-y="226.30" data-w="19.60" data-h="11.40"><rect class="bg" x="160.80" y="226.30" width="19.60" height="11.40"/><text x="170.60" y="230.62">D053</text><circle class="cnt" cx="178.50" cy="228.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D055" data-num="55" data-x="180.40" data-y="226.30" data-w="19.60" data-h="11.40"><rect class="bg" x="180.40" y="226.30" width="19.60" height="11.40"/><text x="190.20" y="230.62">D055</text><circle class="cnt" cx="198.10" cy="228.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D057" data-num="57" data-x="200.00" data-y="226.30" data-w="19.60" data-h="11.40"><rect class="bg" x="200.00" y="226.30" width="19.60" height="11.40"/><text x="209.80" y="230.62">D057</text><circle class="cnt" cx="217.70" cy="228.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D059" data-num="59" data-x="219.60" data-y="226.30" data-w="19.60" data-h="11.40"><rect class="bg" x="219.60" y="226.30" width="19.60" height="11.40"/><text x="229.40" y="230.62">D059</text><circle class="cnt" cx="237.30" cy="228.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D026" data-num="26" data-x="141.20" data-y="237.70" data-w="19.60" data-h="11.40"><rect class="bg" x="141.20" y="237.70" width="19.60" height="11.40"/><text x="151.00" y="242.02">D026</text><circle class="cnt" cx="158.90" cy="239.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D024" data-num="24" data-x="160.80" data-y="237.70" data-w="19.60" data-h="11.40"><rect class="bg" x="160.80" y="237.70" width="19.60" height="11.40"/><text x="170.60" y="242.02">D024</text><circle class="cnt" cx="178.50" cy="239.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D022" data-num="22" data-x="180.40" data-y="237.70" data-w="19.60" data-h="11.40"><rect class="bg" x="180.40" y="237.70" width="19.60" height="11.40"/><text x="190.20" y="242.02">D022</text><circle class="cnt" cx="198.10" cy="239.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D020" data-num="20" data-x="200.00" data-y="237.70" data-w="19.60" data-h="11.40"><rect class="bg" x="200.00" y="237.70" width="19.60" height="11.40"/><text x="209.80" y="242.02">D020</text><circle class="cnt" cx="217.70" cy="239.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D018" data-num="18" data-x="219.60" data-y="237.70" data-w="19.60" data-h="11.40"><rect class="bg" x="219.60" y="237.70" width="19.60" height="11.40"/><text x="229.40" y="242.02">D018</text><circle class="cnt" cx="237.30" cy="239.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D025" data-num="25" data-x="141.20" data-y="249.10" data-w="19.60" data-h="5.70"><rect class="bg" x="141.20" y="249.10" width="19.60" height="5.70"/><text x="151.00" y="253.42">D025</text><circle class="cnt" cx="158.90" cy="251.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D023" data-num="23" data-x="160.80" data-y="249.10" data-w="19.60" data-h="5.70"><rect class="bg" x="160.80" y="249.10" width="19.60" height="5.70"/><text x="170.60" y="253.42">D023</text><circle class="cnt" cx="178.50" cy="251.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D021" data-num="21" data-x="180.40" data-y="249.10" data-w="19.60" data-h="5.70"><rect class="bg" x="180.40" y="249.10" width="19.60" height="5.70"/><text x="190.20" y="253.42">D021</text><circle class="cnt" cx="198.10" cy="251.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D019" data-num="19" data-x="200.00" data-y="249.10" data-w="19.60" data-h="5.70"><rect class="bg" x="200.00" y="249.10" width="19.60" height="5.70"/><text x="209.80" y="253.42">D019</text><circle class="cnt" cx="217.70" cy="251.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="D017" data-num="17" data-x="219.60" data-y="249.10" data-w="19.60" data-h="5.70"><rect class="bg" x="219.60" y="249.10" width="19.60" height="5.70"/><text x="229.40" y="253.42">D017</text><circle class="cnt" cx="237.30" cy="251.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P168" data-num="168" data-x="239.20" data-y="146.50" data-w="19.60" data-h="11.40"><rect class="bg" x="239.20" y="146.50" width="19.60" height="11.40"/><text x="249.00" y="150.82">P168</text><circle class="cnt" cx="256.90" cy="148.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P166" data-num="166" data-x="258.80" data-y="146.50" data-w="19.60" data-h="11.40"><rect class="bg" x="258.80" y="146.50" width="19.60" height="11.40"/><text x="268.60" y="150.82">P166</text><circle class="cnt" cx="276.50" cy="148.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P164" data-num="164" data-x="278.40" data-y="146.50" data-w="19.60" data-h="11.40"><rect class="bg" x="278.40" y="146.50" width="19.60" height="11.40"/><text x="288.20" y="150.82">P164</text><circle class="cnt" cx="296.10" cy="148.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P162" data-num="162" data-x="298.00" data-y="146.50" data-w="19.60" data-h="11.40"><rect class="bg" x="298.00" y="146.50" width="19.60" height="11.40"/><text x="307.80" y="150.82">P162</text><circle class="cnt" cx="315.70" cy="148.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G160" data-num="160" data-x="317.60" data-y="146.50" data-w="19.60" data-h="11.40"><rect class="bg" x="317.60" y="146.50" width="19.60" height="11.40"/><text x="327.40" y="150.82">G160</text><circle class="cnt" cx="335.30" cy="148.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G158" data-num="158" data-x="337.20" data-y="146.50" data-w="19.60" data-h="11.40"><rect class="bg" x="337.20" y="146.50" width="19.60" height="11.40"/><text x="347.00" y="150.82">G158</text><circle class="cnt" cx="354.90" cy="148.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G156" data-num="156" data-x="356.80" data-y="146.50" data-w="19.60" data-h="11.40"><rect class="bg" x="356.80" y="146.50" width="19.60" height="11.40"/><text x="366.60" y="150.82">G156</text><circle class="cnt" cx="374.50" cy="148.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P154" data-num="154" data-x="376.40" data-y="146.50" data-w="19.60" data-h="11.40"><rect class="bg" x="376.40" y="146.50" width="19.60" height="11.40"/><text x="386.20" y="150.82">P154</text><circle class="cnt" cx="394.10" cy="148.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P167" data-num="167" data-x="239.20" data-y="157.90" data-w="19.60" data-h="11.40"><rect class="bg" x="239.20" y="157.90" width="19.60" height="11.40"/><text x="249.00" y="162.22">P167</text><circle class="cnt" cx="256.90" cy="159.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P165" data-num="165" data-x="258.80" data-y="157.90" data-w="19.60" data-h="11.40"><rect class="bg" x="258.80" y="157.90" width="19.60" height="11.40"/><text x="268.60" y="162.22">P165</text><circle class="cnt" cx="276.50" cy="159.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P163" data-num="163" data-x="278.40" data-y="157.90" data-w="19.60" data-h="11.40"><rect class="bg" x="278.40" y="157.90" width="19.60" height="11.40"/><text x="288.20" y="162.22">P163</text><circle class="cnt" cx="296.10" cy="159.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P161" data-num="161" data-x="298.00" data-y="157.90" data-w="19.60" data-h="11.40"><rect class="bg" x="298.00" y="157.90" width="19.60" height="11.40"/><text x="307.80" y="162.22">P161</text><circle class="cnt" cx="315.70" cy="159.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P159" data-num="159" data-x="317.60" data-y="157.90" data-w="19.60" data-h="11.40"><rect class="bg" x="317.60" y="157.90" width="19.60" height="11.40"/><text x="327.40" y="162.22">P159</text><circle class="cnt" cx="335.30" cy="159.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G157" data-num="157" data-x="337.20" data-y="157.90" data-w="19.60" data-h="11.40"><rect class="bg" x="337.20" y="157.90" width="19.60" height="11.40"/><text x="347.00" y="162.22">G157</text><circle class="cnt" cx="354.90" cy="159.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="G155" data-num="155" data-x="356.80" data-y="157.90" data-w="19.60" data-h="11.40"><rect class="bg" x="356.80" y="157.90" width="19.60" height="11.40"/><text x="366.60" y="162.22">G155</text><circle class="cnt" cx="374.50" cy="159.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P153" data-num="153" data-x="376.40" data-y="157.90" data-w="19.60" data-h="11.40"><rect class="bg" x="376.40" y="157.90" width="19.60" height="11.40"/><text x="386.20" y="162.22">P153</text><circle class="cnt" cx="394.10" cy="159.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P138" data-num="138" data-x="239.20" data-y="169.30" data-w="19.60" data-h="11.40"><rect class="bg" x="239.20" y="169.30" width="19.60" height="11.40"/><text x="249.00" y="173.62">P138</text><circle class="cnt" cx="256.90" cy="171.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P140" data-num="140" data-x="258.80" data-y="169.30" data-w="19.60" data-h="11.40"><rect class="bg" x="258.80" y="169.30" width="19.60" height="11.40"/><text x="268.60" y="173.62">P140</text><circle class="cnt" cx="276.50" cy="171.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P142" data-num="142" data-x="278.40" data-y="169.30" data-w="19.60" data-h="11.40"><rect class="bg" x="278.40" y="169.30" width="19.60" height="11.40"/><text x="288.20" y="173.62">P142</text><circle class="cnt" cx="296.10" cy="171.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P144" data-num="144" data-x="298.00" data-y="169.30" data-w="19.60" data-h="11.40"><rect class="bg" x="298.00" y="169.30" width="19.60" height="11.40"/><text x="307.80" y="173.62">P144</text><circle class="cnt" cx="315.70" cy="171.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P146" data-num="146" data-x="317.60" data-y="169.30" data-w="19.60" data-h="11.40"><rect class="bg" x="317.60" y="169.30" width="19.60" height="11.40"/><text x="327.40" y="173.62">P146</text><circle class="cnt" cx="335.30" cy="171.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P148" data-num="148" data-x="337.20" data-y="169.30" data-w="19.60" data-h="11.40"><rect class="bg" x="337.20" y="169.30" width="19.60" height="11.40"/><text x="347.00" y="173.62">P148</text><circle class="cnt" cx="354.90" cy="171.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P150" data-num="150" data-x="356.80" data-y="169.30" data-w="19.60" data-h="11.40"><rect class="bg" x="356.80" y="169.30" width="19.60" height="11.40"/><text x="366.60" y="173.62">P150</text><circle class="cnt" cx="374.50" cy="171.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P152" data-num="152" data-x="376.40" data-y="169.30" data-w="19.60" data-h="11.40"><rect class="bg" x="376.40" y="169.30" width="19.60" height="11.40"/><text x="386.20" y="173.62">P152</text><circle class="cnt" cx="394.10" cy="171.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P137" data-num="137" data-x="239.20" data-y="180.70" data-w="19.60" data-h="11.40"><rect class="bg" x="239.20" y="180.70" width="19.60" height="11.40"/><text x="249.00" y="185.02">P137</text><circle class="cnt" cx="256.90" cy="182.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P139" data-num="139" data-x="258.80" data-y="180.70" data-w="19.60" data-h="11.40"><rect class="bg" x="258.80" y="180.70" width="19.60" height="11.40"/><text x="268.60" y="185.02">P139</text><circle class="cnt" cx="276.50" cy="182.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P141" data-num="141" data-x="278.40" data-y="180.70" data-w="19.60" data-h="11.40"><rect class="bg" x="278.40" y="180.70" width="19.60" height="11.40"/><text x="288.20" y="185.02">P141</text><circle class="cnt" cx="296.10" cy="182.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P143" data-num="143" data-x="298.00" data-y="180.70" data-w="19.60" data-h="11.40"><rect class="bg" x="298.00" y="180.70" width="19.60" height="11.40"/><text x="307.80" y="185.02">P143</text><circle class="cnt" cx="315.70" cy="182.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P145" data-num="145" data-x="317.60" data-y="180.70" data-w="19.60" data-h="11.40"><rect class="bg" x="317.60" y="180.70" width="19.60" height="11.40"/><text x="327.40" y="185.02">P145</text><circle class="cnt" cx="335.30" cy="182.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P147" data-num="147" data-x="337.20" data-y="180.70" data-w="19.60" data-h="11.40"><rect class="bg" x="337.20" y="180.70" width="19.60" height="11.40"/><text x="347.00" y="185.02">P147</text><circle class="cnt" cx="354.90" cy="182.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P149" data-num="149" data-x="356.80" data-y="180.70" data-w="19.60" data-h="11.40"><rect class="bg" x="356.80" y="180.70" width="19.60" height="11.40"/><text x="366.60" y="185.02">P149</text><circle class="cnt" cx="374.50" cy="182.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P151" data-num="151" data-x="376.40" data-y="180.70" data-w="19.60" data-h="11.40"><rect class="bg" x="376.40" y="180.70" width="19.60" height="11.40"/><text x="386.20" y="185.02">P151</text><circle class="cnt" cx="394.10" cy="182.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P092" data-num="92" data-x="239.20" data-y="192.10" data-w="19.60" data-h="11.40"><rect class="bg" x="239.20" y="192.10" width="19.60" height="11.40"/><text x="249.00" y="196.42">P092</text><circle class="cnt" cx="256.90" cy="194.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P090" data-num="90" data-x="258.80" data-y="192.10" data-w="19.60" data-h="11.40"><rect class="bg" x="258.80" y="192.10" width="19.60" height="11.40"/><text x="268.60" y="196.42">P090</text><circle class="cnt" cx="276.50" cy="194.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P088" data-num="88" data-x="278.40" data-y="192.10" data-w="19.60" data-h="11.40"><rect class="bg" x="278.40" y="192.10" width="19.60" height="11.40"/><text x="288.20" y="196.42">P088</text><circle class="cnt" cx="296.10" cy="194.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P086" data-num="86" data-x="298.00" data-y="192.10" data-w="19.60" data-h="11.40"><rect class="bg" x="298.00" y="192.10" width="19.60" height="11.40"/><text x="307.80" y="196.42">P086</text><circle class="cnt" cx="315.70" cy="194.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P084" data-num="84" data-x="317.60" data-y="192.10" data-w="19.60" data-h="11.40"><rect class="bg" x="317.60" y="192.10" width="19.60" height="11.40"/><text x="327.40" y="196.42">P084</text><circle class="cnt" cx="335.30" cy="194.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P082" data-num="82" data-x="337.20" data-y="192.10" data-w="19.60" data-h="11.40"><rect class="bg" x="337.20" y="192.10" width="19.60" height="11.40"/><text x="347.00" y="196.42">P082</text><circle class="cnt" cx="354.90" cy="194.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P080" data-num="80" data-x="356.80" data-y="192.10" data-w="19.60" data-h="11.40"><rect class="bg" x="356.80" y="192.10" width="19.60" height="11.40"/><text x="366.60" y="196.42">P080</text><circle class="cnt" cx="374.50" cy="194.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P078" data-num="78" data-x="376.40" data-y="192.10" data-w="19.60" data-h="11.40"><rect class="bg" x="376.40" y="192.10" width="19.60" height="11.40"/><text x="386.20" y="196.42">P078</text><circle class="cnt" cx="394.10" cy="194.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P091" data-num="91" data-x="239.20" data-y="203.50" data-w="19.60" data-h="11.40"><rect class="bg" x="239.20" y="203.50" width="19.60" height="11.40"/><text x="249.00" y="207.82">P091</text><circle class="cnt" cx="256.90" cy="205.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P089" data-num="89" data-x="258.80" data-y="203.50" data-w="19.60" data-h="11.40"><rect class="bg" x="258.80" y="203.50" width="19.60" height="11.40"/><text x="268.60" y="207.82">P089</text><circle class="cnt" cx="276.50" cy="205.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P087" data-num="87" data-x="278.40" data-y="203.50" data-w="19.60" data-h="11.40"><rect class="bg" x="278.40" y="203.50" width="19.60" height="11.40"/><text x="288.20" y="207.82">P087</text><circle class="cnt" cx="296.10" cy="205.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P085" data-num="85" data-x="298.00" data-y="203.50" data-w="19.60" data-h="11.40"><rect class="bg" x="298.00" y="203.50" width="19.60" height="11.40"/><text x="307.80" y="207.82">P085</text><circle class="cnt" cx="315.70" cy="205.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P083" data-num="83" data-x="317.60" data-y="203.50" data-w="19.60" data-h="11.40"><rect class="bg" x="317.60" y="203.50" width="19.60" height="11.40"/><text x="327.40" y="207.82">P083</text><circle class="cnt" cx="335.30" cy="205.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P081" data-num="81" data-x="337.20" data-y="203.50" data-w="19.60" data-h="11.40"><rect class="bg" x="337.20" y="203.50" width="19.60" height="11.40"/><text x="347.00" y="207.82">P081</text><circle class="cnt" cx="354.90" cy="205.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P079" data-num="79" data-x="356.80" data-y="203.50" data-w="19.60" data-h="11.40"><rect class="bg" x="356.80" y="203.50" width="19.60" height="11.40"/><text x="366.60" y="207.82">P079</text><circle class="cnt" cx="374.50" cy="205.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P077" data-num="77" data-x="376.40" data-y="203.50" data-w="19.60" data-h="11.40"><rect class="bg" x="376.40" y="203.50" width="19.60" height="11.40"/><text x="386.20" y="207.82">P077</text><circle class="cnt" cx="394.10" cy="205.40" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P062" data-num="62" data-x="239.20" data-y="214.90" data-w="19.60" data-h="11.40"><rect class="bg" x="239.20" y="214.90" width="19.60" height="11.40"/><text x="249.00" y="219.22">P062</text><circle class="cnt" cx="256.90" cy="216.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P064" data-num="64" data-x="258.80" data-y="214.90" data-w="19.60" data-h="11.40"><rect class="bg" x="258.80" y="214.90" width="19.60" height="11.40"/><text x="268.60" y="219.22">P064</text><circle class="cnt" cx="276.50" cy="216.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P066" data-num="66" data-x="278.40" data-y="214.90" data-w="19.60" data-h="11.40"><rect class="bg" x="278.40" y="214.90" width="19.60" height="11.40"/><text x="288.20" y="219.22">P066</text><circle class="cnt" cx="296.10" cy="216.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P068" data-num="68" data-x="298.00" data-y="214.90" data-w="19.60" data-h="11.40"><rect class="bg" x="298.00" y="214.90" width="19.60" height="11.40"/><text x="307.80" y="219.22">P068</text><circle class="cnt" cx="315.70" cy="216.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P070" data-num="70" data-x="317.60" data-y="214.90" data-w="19.60" data-h="11.40"><rect class="bg" x="317.60" y="214.90" width="19.60" height="11.40"/><text x="327.40" y="219.22">P070</text><circle class="cnt" cx="335.30" cy="216.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P072" data-num="72" data-x="337.20" data-y="214.90" data-w="19.60" data-h="11.40"><rect class="bg" x="337.20" y="214.90" width="19.60" height="11.40"/><text x="347.00" y="219.22">P072</text><circle class="cnt" cx="354.90" cy="216.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P074" data-num="74" data-x="356.80" data-y="214.90" data-w="19.60" data-h="11.40"><rect class="bg" x="356.80" y="214.90" width="19.60" height="11.40"/><text x="366.60" y="219.22">P074</text><circle class="cnt" cx="374.50" cy="216.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P076" data-num="76" data-x="376.40" data-y="214.90" data-w="19.60" data-h="11.40"><rect class="bg" x="376.40" y="214.90" width="19.60" height="11.40"/><text x="386.20" y="219.22">P076</text><circle class="cnt" cx="394.10" cy="216.80" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P061" data-num="61" data-x="239.20" data-y="226.30" data-w="19.60" data-h="11.40"><rect class="bg" x="239.20" y="226.30" width="19.60" height="11.40"/><text x="249.00" y="230.62">P061</text><circle class="cnt" cx="256.90" cy="228.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P063" data-num="63" data-x="258.80" data-y="226.30" data-w="19.60" data-h="11.40"><rect class="bg" x="258.80" y="226.30" width="19.60" height="11.40"/><text x="268.60" y="230.62">P063</text><circle class="cnt" cx="276.50" cy="228.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P065" data-num="65" data-x="278.40" data-y="226.30" data-w="19.60" data-h="11.40"><rect class="bg" x="278.40" y="226.30" width="19.60" height="11.40"/><text x="288.20" y="230.62">P065</text><circle class="cnt" cx="296.10" cy="228.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P067" data-num="67" data-x="298.00" data-y="226.30" data-w="19.60" data-h="11.40"><rect class="bg" x="298.00" y="226.30" width="19.60" height="11.40"/><text x="307.80" y="230.62">P067</text><circle class="cnt" cx="315.70" cy="228.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P069" data-num="69" data-x="317.60" data-y="226.30" data-w="19.60" data-h="11.40"><rect class="bg" x="317.60" y="226.30" width="19.60" height="11.40"/><text x="327.40" y="230.62">P069</text><circle class="cnt" cx="335.30" cy="228.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P071" data-num="71" data-x="337.20" data-y="226.30" data-w="19.60" data-h="11.40"><rect class="bg" x="337.20" y="226.30" width="19.60" height="11.40"/><text x="347.00" y="230.62">P071</text><circle class="cnt" cx="354.90" cy="228.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P073" data-num="73" data-x="356.80" data-y="226.30" data-w="19.60" data-h="11.40"><rect class="bg" x="356.80" y="226.30" width="19.60" height="11.40"/><text x="366.60" y="230.62">P073</text><circle class="cnt" cx="374.50" cy="228.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P075" data-num="75" data-x="376.40" data-y="226.30" data-w="19.60" data-h="11.40"><rect class="bg" x="376.40" y="226.30" width="19.60" height="11.40"/><text x="386.20" y="230.62">P075</text><circle class="cnt" cx="394.10" cy="228.20" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P016" data-num="16" data-x="239.20" data-y="237.70" data-w="19.60" data-h="11.40"><rect class="bg" x="239.20" y="237.70" width="19.60" height="11.40"/><text x="249.00" y="242.02">P016</text><circle class="cnt" cx="256.90" cy="239.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P014" data-num="14" data-x="258.80" data-y="237.70" data-w="19.60" data-h="11.40"><rect class="bg" x="258.80" y="237.70" width="19.60" height="11.40"/><text x="268.60" y="242.02">P014</text><circle class="cnt" cx="276.50" cy="239.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P012" data-num="12" data-x="278.40" data-y="237.70" data-w="19.60" data-h="11.40"><rect class="bg" x="278.40" y="237.70" width="19.60" height="11.40"/><text x="288.20" y="242.02">P012</text><circle class="cnt" cx="296.10" cy="239.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P010" data-num="10" data-x="298.00" data-y="237.70" data-w="19.60" data-h="11.40"><rect class="bg" x="298.00" y="237.70" width="19.60" height="11.40"/><text x="307.80" y="242.02">P010</text><circle class="cnt" cx="315.70" cy="239.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P008" data-num="8" data-x="317.60" data-y="237.70" data-w="19.60" data-h="11.40"><rect class="bg" x="317.60" y="237.70" width="19.60" height="11.40"/><text x="327.40" y="242.02">P008</text><circle class="cnt" cx="335.30" cy="239.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P006" data-num="6" data-x="337.20" data-y="237.70" data-w="19.60" data-h="11.40"><rect class="bg" x="337.20" y="237.70" width="19.60" height="11.40"/><text x="347.00" y="242.02">P006</text><circle class="cnt" cx="354.90" cy="239.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P004" data-num="4" data-x="356.80" data-y="237.70" data-w="19.60" data-h="11.40"><rect class="bg" x="356.80" y="237.70" width="19.60" height="11.40"/><text x="366.60" y="242.02">P004</text><circle class="cnt" cx="374.50" cy="239.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P002" data-num="2" data-x="376.40" data-y="237.70" data-w="19.60" data-h="11.40"><rect class="bg" x="376.40" y="237.70" width="19.60" height="11.40"/><text x="386.20" y="242.02">P002</text><circle class="cnt" cx="394.10" cy="239.60" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P015" data-num="15" data-x="239.20" data-y="249.10" data-w="19.60" data-h="5.70"><rect class="bg" x="239.20" y="249.10" width="19.60" height="5.70"/><text x="249.00" y="253.42">P015</text><circle class="cnt" cx="256.90" cy="251.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P013" data-num="13" data-x="258.80" data-y="249.10" data-w="19.60" data-h="5.70"><rect class="bg" x="258.80" y="249.10" width="19.60" height="5.70"/><text x="268.60" y="253.42">P013</text><circle class="cnt" cx="276.50" cy="251.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P011" data-num="11" data-x="278.40" data-y="249.10" data-w="19.60" data-h="5.70"><rect class="bg" x="278.40" y="249.10" width="19.60" height="5.70"/><text x="288.20" y="253.42">P011</text><circle class="cnt" cx="296.10" cy="251.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P009" data-num="9" data-x="298.00" data-y="249.10" data-w="19.60" data-h="5.70"><rect class="bg" x="298.00" y="249.10" width="19.60" height="5.70"/><text x="307.80" y="253.42">P009</text><circle class="cnt" cx="315.70" cy="251.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P007" data-num="7" data-x="317.60" data-y="249.10" data-w="19.60" data-h="5.70"><rect class="bg" x="317.60" y="249.10" width="19.60" height="5.70"/><text x="327.40" y="253.42">P007</text><circle class="cnt" cx="335.30" cy="251.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P005" data-num="5" data-x="337.20" data-y="249.10" data-w="19.60" data-h="5.70"><rect class="bg" x="337.20" y="249.10" width="19.60" height="5.70"/><text x="347.00" y="253.42">P005</text><circle class="cnt" cx="354.90" cy="251.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P003" data-num="3" data-x="356.80" data-y="249.10" data-w="19.60" data-h="5.70"><rect class="bg" x="356.80" y="249.10" width="19.60" height="5.70"/><text x="366.60" y="253.42">P003</text><circle class="cnt" cx="374.50" cy="251.00" r="1.25" fill="#111" opacity="0"/></g><g class="pos" data-code="P001" data-num="1" data-x="376.40" data-y="249.10" data-w="19.60" data-h="5.70"><rect class="bg" x="376.40" y="249.10" width="19.60" height="5.70"/><text x="386.20" y="253.42">P001</text><circle class="cnt" cx="394.10" cy="251.00" r="1.25" fill="#111" opacity="0"/></g></g><g id="grid" pointer-events="none" fill="none" stroke="#111" stroke-width="0.30"><g class="gl"><line x1="4.00" y1="4.00" x2="4.00" y2="100.90"/><line x1="23.60" y1="4.00" x2="23.60" y2="100.90"/><line x1="43.20" y1="4.00" x2="43.20" y2="100.90"/><line x1="62.80" y1="4.00" x2="62.80" y2="100.90"/><line x1="82.40" y1="4.00" x2="82.40" y2="100.90"/><line x1="102.00" y1="4.00" x2="102.00" y2="100.90"/><line x1="121.60" y1="4.00" x2="121.60" y2="100.90"/><line x1="4.00" y1="4.00" x2="121.60" y2="4.00"/><line x1="4.00" y1="9.70" x2="121.60" y2="9.70"/><line x1="4.00" y1="15.40" x2="121.60" y2="15.40"/><line x1="4.00" y1="21.10" x2="121.60" y2="21.10"/><line x1="4.00" y1="26.80" x2="121.60" y2="26.80"/><line x1="4.00" y1="32.50" x2="121.60" y2="32.50"/><line x1="4.00" y1="38.20" x2="121.60" y2="38.20"/><line x1="4.00" y1="43.90" x2="121.60" y2="43.90"/><line x1="4.00" y1="49.60" x2="121.60" y2="49.60"/><line x1="4.00" y1="55.30" x2="121.60" y2="55.30"/><line x1="4.00" y1="61.00" x2="121.60" y2="61.00"/><line x1="4.00" y1="66.70" x2="121.60" y2="66.70"/><line x1="4.00" y1="72.40" x2="121.60" y2="72.40"/><line x1="4.00" y1="78.10" x2="121.60" y2="78.10"/><line x1="4.00" y1="83.80" x2="121.60" y2="83.80"/><line x1="4.00" y1="89.50" x2="121.60" y2="89.50"/><line x1="4.00" y1="95.20" x2="121.60" y2="95.20"/><line x1="4.00" y1="100.90" x2="121.60" y2="100.90"/></g><g class="gl"><line x1="141.20" y1="4.00" x2="141.20" y2="100.90"/><line x1="160.80" y1="4.00" x2="160.80" y2="100.90"/><line x1="180.40" y1="4.00" x2="180.40" y2="100.90"/><line x1="200.00" y1="4.00" x2="200.00" y2="100.90"/><line x1="219.60" y1="4.00" x2="219.60" y2="100.90"/><line x1="239.20" y1="4.00" x2="239.20" y2="100.90"/><line x1="141.20" y1="4.00" x2="239.20" y2="4.00"/><line x1="141.20" y1="9.70" x2="239.20" y2="9.70"/><line x1="141.20" y1="15.40" x2="239.20" y2="15.40"/><line x1="141.20" y1="21.10" x2="239.20" y2="21.10"/><line x1="141.20" y1="26.80" x2="239.20" y2="26.80"/><line x1="141.20" y1="32.50" x2="239.20" y2="32.50"/><line x1="141.20" y1="38.20" x2="239.20" y2="38.20"/><line x1="141.20" y1="43.90" x2="239.20" y2="43.90"/><line x1="141.20" y1="49.60" x2="239.20" y2="49.60"/><line x1="141.20" y1="55.30" x2="239.20" y2="55.30"/><line x1="141.20" y1="61.00" x2="239.20" y2="61.00"/><line x1="141.20" y1="66.70" x2="239.20" y2="66.70"/><line x1="141.20" y1="72.40" x2="239.20" y2="72.40"/><line x1="141.20" y1="78.10" x2="239.20" y2="78.10"/><line x1="141.20" y1="83.80" x2="239.20" y2="83.80"/><line x1="141.20" y1="89.50" x2="239.20" y2="89.50"/><line x1="141.20" y1="95.20" x2="239.20" y2="95.20"/><line x1="141.20" y1="100.90" x2="239.20" y2="100.90"/></g><g class="gl"><line x1="4.00" y1="112.30" x2="4.00" y2="254.80"/><line x1="23.60" y1="112.30" x2="23.60" y2="254.80"/><line x1="43.20" y1="112.30" x2="43.20" y2="254.80"/><line x1="62.80" y1="112.30" x2="62.80" y2="254.80"/><line x1="82.40" y1="112.30" x2="82.40" y2="254.80"/><line x1="102.00" y1="112.30" x2="102.00" y2="254.80"/><line x1="121.60" y1="112.30" x2="121.60" y2="254.80"/><line x1="4.00" y1="112.30" x2="121.60" y2="112.30"/><line x1="4.00" y1="118.00" x2="121.60" y2="118.00"/><line x1="4.00" y1="123.70" x2="121.60" y2="123.70"/><line x1="4.00" y1="129.40" x2="121.60" y2="129.40"/><line x1="4.00" y1="135.10" x2="121.60" y2="135.10"/><line x1="4.00" y1="140.80" x2="121.60" y2="140.80"/><line x1="4.00" y1="146.50" x2="121.60" y2="146.50"/><line x1="4.00" y1="152.20" x2="121.60" y2="152.20"/><line x1="4.00" y1="157.90" x2="121.60" y2="157.90"/><line x1="4.00" y1="163.60" x2="121.60" y2="163.60"/><line x1="4.00" y1="169.30" x2="121.60" y2="169.30"/><line x1="4.00" y1="175.00" x2="121.60" y2="175.00"/><line x1="4.00" y1="180.70" x2="121.60" y2="180.70"/><line x1="4.00" y1="186.40" x2="121.60" y2="186.40"/><line x1="4.00" y1="192.10" x2="121.60" y2="192.10"/><line x1="4.00" y1="197.80" x2="121.60" y2="197.80"/><line x1="4.00" y1="203.50" x2="121.60" y2="203.50"/><line x1="4.00" y1="209.20" x2="121.60" y2="209.20"/><line x1="4.00" y1="214.90" x2="121.60" y2="214.90"/><line x1="4.00" y1="220.60" x2="121.60" y2="220.60"/><line x1="4.00" y1="226.30" x2="121.60" y2="226.30"/><line x1="4.00" y1="232.00" x2="121.60" y2="232.00"/><line x1="4.00" y1="237.70" x2="121.60" y2="237.70"/><line x1="4.00" y1="243.40" x2="121.60" y2="243.40"/><line x1="4.00" y1="249.10" x2="121.60" y2="249.10"/><line x1="4.00" y1="254.80" x2="121.60" y2="254.80"/></g><g class="gl"><line x1="141.20" y1="112.30" x2="141.20" y2="254.80"/><line x1="160.80" y1="112.30" x2="160.80" y2="254.80"/><line x1="180.40" y1="112.30" x2="180.40" y2="254.80"/><line x1="200.00" y1="112.30" x2="200.00" y2="254.80"/><line x1="219.60" y1="112.30" x2="219.60" y2="254.80"/><line x1="239.20" y1="112.30" x2="239.20" y2="254.80"/><line x1="141.20" y1="112.30" x2="239.20" y2="112.30"/><line x1="141.20" y1="118.00" x2="239.20" y2="118.00"/><line x1="141.20" y1="123.70" x2="239.20" y2="123.70"/><line x1="141.20" y1="129.40" x2="239.20" y2="129.40"/><line x1="141.20" y1="135.10" x2="239.20" y2="135.10"/><line x1="141.20" y1="140.80" x2="239.20" y2="140.80"/><line x1="141.20" y1="146.50" x2="239.20" y2="146.50"/><line x1="141.20" y1="152.20" x2="239.20" y2="152.20"/><line x1="141.20" y1="157.90" x2="239.20" y2="157.90"/><line x1="141.20" y1="163.60" x2="239.20" y2="163.60"/><line x1="141.20" y1="169.30" x2="239.20" y2="169.30"/><line x1="141.20" y1="175.00" x2="239.20" y2="175.00"/><line x1="141.20" y1="180.70" x2="239.20" y2="180.70"/><line x1="141.20" y1="186.40" x2="239.20" y2="186.40"/><line x1="141.20" y1="192.10" x2="239.20" y2="192.10"/><line x1="141.20" y1="197.80" x2="239.20" y2="197.80"/><line x1="141.20" y1="203.50" x2="239.20" y2="203.50"/><line x1="141.20" y1="209.20" x2="239.20" y2="209.20"/><line x1="141.20" y1="214.90" x2="239.20" y2="214.90"/><line x1="141.20" y1="220.60" x2="239.20" y2="220.60"/><line x1="141.20" y1="226.30" x2="239.20" y2="226.30"/><line x1="141.20" y1="232.00" x2="239.20" y2="232.00"/><line x1="141.20" y1="237.70" x2="239.20" y2="237.70"/><line x1="141.20" y1="243.40" x2="239.20" y2="243.40"/><line x1="141.20" y1="249.10" x2="239.20" y2="249.10"/><line x1="141.20" y1="254.80" x2="239.20" y2="254.80"/></g><g class="gl"><line x1="239.20" y1="146.50" x2="239.20" y2="254.80"/><line x1="258.80" y1="146.50" x2="258.80" y2="254.80"/><line x1="278.40" y1="146.50" x2="278.40" y2="254.80"/><line x1="298.00" y1="146.50" x2="298.00" y2="254.80"/><line x1="317.60" y1="146.50" x2="317.60" y2="254.80"/><line x1="337.20" y1="146.50" x2="337.20" y2="254.80"/><line x1="356.80" y1="146.50" x2="356.80" y2="254.80"/><line x1="376.40" y1="146.50" x2="376.40" y2="254.80"/><line x1="396.00" y1="146.50" x2="396.00" y2="254.80"/><line x1="239.20" y1="146.50" x2="396.00" y2="146.50"/><line x1="239.20" y1="152.20" x2="396.00" y2="152.20"/><line x1="239.20" y1="157.90" x2="396.00" y2="157.90"/><line x1="239.20" y1="163.60" x2="396.00" y2="163.60"/><line x1="239.20" y1="169.30" x2="396.00" y2="169.30"/><line x1="239.20" y1="175.00" x2="396.00" y2="175.00"/><line x1="239.20" y1="180.70" x2="396.00" y2="180.70"/><line x1="239.20" y1="186.40" x2="396.00" y2="186.40"/><line x1="239.20" y1="192.10" x2="396.00" y2="192.10"/><line x1="239.20" y1="197.80" x2="396.00" y2="197.80"/><line x1="239.20" y1="203.50" x2="396.00" y2="203.50"/><line x1="239.20" y1="209.20" x2="396.00" y2="209.20"/><line x1="239.20" y1="214.90" x2="396.00" y2="214.90"/><line x1="239.20" y1="220.60" x2="396.00" y2="220.60"/><line x1="239.20" y1="226.30" x2="396.00" y2="226.30"/><line x1="239.20" y1="232.00" x2="396.00" y2="232.00"/><line x1="239.20" y1="237.70" x2="396.00" y2="237.70"/><line x1="239.20" y1="243.40" x2="396.00" y2="243.40"/><line x1="239.20" y1="249.10" x2="396.00" y2="249.10"/><line x1="239.20" y1="254.80" x2="396.00" y2="254.80"/></g></g><g id="zones" pointer-events="none" fill="none" stroke-width="0.95"><rect x="4.0" y="4.0" width="117.60000000000001" height="96.9" stroke="#FFAEC9"/><rect x="141.20000000000002" y="4.0" width="98.0" height="96.9" stroke="#99D9EA"/><rect x="4.0" y="112.3" width="235.20000000000002" height="39.9" stroke="#FFC90E"/><rect x="4.0" y="157.9" width="117.60000000000001" height="96.9" stroke="#FFAEC9"/><rect x="141.20000000000002" y="157.9" width="98.0" height="96.9" stroke="#99D9EA"/><rect x="239.20000000000002" y="146.5" width="156.8" height="108.3" stroke="#99D9EA"/></g><rect id="foundBox" x="0" y="0" width="0" height="0" rx="0.5" fill="none" stroke="#1864ab" stroke-width="0.6" opacity="0" pointer-events="none"/></svg>
+</main>
+<div id="bar">
+  <div class="cats">
+    <div class="catscroll" id="catScroll"></div>
+    <button class="cat add" id="addBtn">＋ 新增</button>
+  </div>
+  <div class="acts">
+    <span id="mcount">还没标记</span>
+    <button id="clrBtn">清空</button>
+    <button id="copyBtn">复制清单</button>
+    <button id="wpsBtn" class="wps">WPS登记</button>
+  </div>
+</div>
+<div class="sheetWrap" id="copyWrap" hidden>
+  <div class="sheet">
+    <h3>清单</h3>
+    <div class="fmtrow" id="fmtRow">
+      <button data-f="loom" class="on">按台位</button>
+      <button data-f="cat">按分类</button>
+      <button data-f="wps">WPS格式</button>
+    </div>
+    <div class="wpsopts" id="wpsOpts" hidden>
+      <div class="wpsrow">
+        <input id="wpsDate" type="text" placeholder="时间（可空）" autocomplete="off">
+        <input id="wpsWho" type="text" placeholder="名字（可空）" autocomplete="off">
+      </div>
+      <input id="wpsWhat" type="text" placeholder="干了什么（可空；不填就用分类名）" autocomplete="off">
+    </div>
+    <div class="wpshint" id="wpsHint" hidden>一行一条记录，用制表符隔开：车号 / 时间 / 干了什么 / 名字。可以整段粘到空白表，也可以一行一行复制去填。</div>
+    <textarea id="out" readonly></textarea>
+    <div class="sheetBtns">
+      <button id="doCopy" class="primary">复制</button>
+      <button id="doShare">分享</button>
+      <button id="closeCopy">关闭</button>
+    </div>
+  </div>
+</div>
+<div class="sheetWrap" id="catWrap" hidden>
+  <div class="sheet">
+    <div class="shead">
+      <h3 id="catTitle">新增分类</h3>
+      <div class="sheadBtns">
+        <button id="catReset" class="danger small" hidden>恢复预置</button>
+        <button id="catDel" class="danger small">删除分类</button>
+      </div>
+    </div>
+    <input class="namebox" id="nameBox" type="text" maxlength="10" autocomplete="off"
+           autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="点这里打字，比如：换连杆轴承">
+    <div class="ioshint" id="iosHint" hidden>iPhone 主屏幕里系统键盘可能弹不出来（苹果的 Bug）：如果点了没键盘，就用下面的字拼；安卓和电脑直接打字。</div>
+    <div class="sheetScroll">
+      <button type="button" class="chartoggle" id="charToggle">点字拼名称 ▾</button>
+      <div id="charBox" hidden>
+        <div class="chgrid" id="chgrid"></div>
+      </div>
+      <div class="seclab">颜色</div>
+      <div class="swatches" id="swatches"></div>
+      <label class="chk"><input type="checkbox" id="needParts"> 这个标签要选部位（如 左/中/右 + 编号）</label>
+      <div id="partCfg" style="display:none">
+        <div class="optrow" id="groupRow"></div>
+        <div class="custbox" id="groupCustom" hidden>
+          <span class="lab">方向（自己写，空格隔开，最多8个）</span>
+          <input class="ci" id="dirInput" type="text" placeholder="例如：左 中 右">
+          <button class="okbtn" id="dirOk">确定</button>
+          <div class="chiprow" id="dirChips"></div>
+        </div>
+        <div class="optrow" id="maxRow"></div>
+        <div class="custbox" id="maxCustom" hidden>
+          <span class="lab">编号（自己写：1-12，或 1 2 3，或 A B 甲 乙）</span>
+          <input class="ci" id="numInput" type="text" placeholder="1-12">
+          <button class="okbtn" id="numOk">确定</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="needExtra"> 再加一组部位（部位 + 编号）</label>
+        <div id="extraCfg" style="display:none">
+          <div class="optrow" id="groupRow2"></div>
+          <div class="custbox" id="groupCustom2" hidden>
+            <span class="lab">第二组方向（自己写，空格隔开）</span>
+            <input class="ci" id="dirInput2" type="text" placeholder="例如：上 下">
+            <button class="okbtn" id="dirOk2">确定</button>
+            <div class="chiprow" id="dirChips2"></div>
+          </div>
+          <div class="optrow" id="maxRow2"></div>
+          <div class="custbox" id="maxCustom2" hidden>
+            <span class="lab">第二组编号（自己写：1-12，或 A B 甲 乙）</span>
+            <input class="ci" id="numInput2" type="text" placeholder="1-12">
+            <button class="okbtn" id="numOk2">确定</button>
+          </div>
+        </div>
+        <div class="cfghint">四个组都能自己写文字或数字，数量随意；选部位时点哪个记哪个，按点击顺序拼在一起。</div>
+      </div>
+    </div>
+    <div class="sheetBtns">
+      <button id="catBack">⌫ 删除</button>
+      <button id="catClear">清空</button>
+      <button id="catCancel">取消</button>
+      <button id="catSave" class="primary">保存</button>
+    </div>
+  </div>
+</div>
+<div class="sheetWrap" id="partWrap" hidden>
+  <div class="sheet">
+    <div class="shead">
+      <h3 id="partTitle">选部位</h3>
+      <button id="partCancel2" class="danger small">取消</button>
+    </div>
+    <div class="parthint">选方向 → 片号 → 型号，点下面的 ↑ 记录；记完点「完成」收起，点右上「取消」这次不记</div>
+    <div class="partstat" id="partStat"></div>
+    <div class="pgroups" id="pgroups"></div>
+    <div class="pnums" id="pnums"></div>
+    <div id="lane2" hidden>
+      <div class="pgroups" id="pgroups2"></div>
+      <div class="pnums" id="pnums2"></div>
+    </div>
+    <div class="ptypes" id="ptypes"></div>
+    <div class="arrowrow"><button id="partRecord">↑ 记录</button></div>
+    <div class="sheetBtns"><button id="partDone" class="primary">完成</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+(function(){
+  var chart=document.getElementById('chart'), wrap=document.getElementById('wrap');
+  var stat=null, found=null;
+  var catsEl=document.getElementById('catScroll'), mcount=document.getElementById('mcount');
+  var eraserBtn=document.getElementById('eraserBtn');
+
+  var cells={}, codes=[];
+  Array.prototype.forEach.call(chart.querySelectorAll('.pos'),function(g){
+    var c=g.getAttribute('data-code'); cells[c]=g; codes.push(c);
+  });
+
+  var CAT_KEY='ww4_cats_v7', MARK_KEY='ww4_marks_v5', OLD_CAT_KEY='ww4_cats_v5',
+      PREV_CAT_KEY='ww4_cats_v6';
+  /* 颜色都挑浅的，格子里黑字压得住 */
+  var PALETTE=['#ff8787','#ffa94d','#ffd43b','#ffec99','#d8f5a2','#b2f2bb','#8ce99a','#63e6be',
+               '#38d9a9','#99e9f2','#66d9e8','#a5d8ff','#74c0fc','#4dabf7','#a5b4fc','#b197fc',
+               '#d0bfff','#e599f7','#eebefa','#f783ac','#f06595','#ffb4a2','#ffd8a8','#ffe3e3',
+               '#ffc9c9','#9775fa','#ced4da','#dee2e6','#f1f3f5','#94d82d','#c3fae8'];
+  function load(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)); return v||d; }catch(e){ return d; } }
+  function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+
+  /* 部位（方位组）预设：以后加新的组，只要往这里加一行。
+     max=0 表示这个组只选方向、不编号（例如墙板油封：只分左/右） */
+  var GROUPS=[
+    {name:'左 / 中 / 右', arr:['左','中','右']},
+    {name:'左 / 右', arr:['左','右']},
+    {name:'上 / 下', arr:['上','下']},
+    {name:'前 / 后',      arr:['前','后']},
+    {name:'不分方向（只编号）', arr:['']}
+  ];
+  var MAXS=[0,4,6,8,10,12,16,20];
+  /* 自定义方向组可选的单字，点选拼成一组（最多4个） */
+  var CUSTOM_DIRS=['左','中','右','上','下','前','后','内','外','里','底','顶'];
+
+  /* 只预置 5 个标签，其他让大家自己「＋新增」：
+     g=方位组序号，max=编号到几（0=只选方向） */
+  var DEFAULT_CATS=[
+    {id:'p01',name:'换连杆轴承',color:'#b2f2bb',parts:{custom:['左','中','右','斜连杆'],max:12,types:['三孔','四孔']}},
+    {id:'p02',name:'换侧挡',    color:'#ffd8a8',parts:{g:1,max:12}},
+    {id:'p03',name:'补油',      color:'#ffd43b'},
+    {id:'p04',name:'自定义1',   color:'#d0bfff'},
+    {id:'p05',name:'自定义2',   color:'#ffc9c9'}
+  ];
+  function initialCats(){
+    var cur=load(CAT_KEY,null);
+    if(cur && cur.length) return cur;
+    /* 老用户：先保住他们自己改过的标签 */
+    var prev=load(PREV_CAT_KEY,null);
+    if(prev && prev.length) return prev;
+    var old=load(OLD_CAT_KEY,null) || [];
+    var out=JSON.parse(JSON.stringify(DEFAULT_CATS));
+    var names={}; out.forEach(function(c){ names[c.name]=1; });
+    old.forEach(function(c){
+      if(!c || !c.name || names[c.name]) return;
+      out.push(c); names[c.name]=1;
+    });
+    return out;
+  }
+  var cats=initialCats();
+  save(CAT_KEY,cats);
+  /* 老版本里“斜连杆”是型号，现在改成方向之一，这里把预置的换连杆轴承升级 */
+  (function(){
+    var changed=false;
+    for(var i=0;i<cats.length;i++){
+      var c=cats[i];
+      if(!c || c.id!=='p01' || c.name!=='换连杆轴承' || !c.parts) continue;
+      var pt=c.parts;
+      var oldStyle=(!pt.custom || !pt.custom.length) && pt.types && pt.types.indexOf('斜连杆')>=0;
+      if(oldStyle){
+        c.parts={custom:['左','中','右','斜连杆'],max:(pt.max||12),types:['三孔','四孔']};
+        changed=true;
+      }
+    }
+    if(changed) save(CAT_KEY,cats);
+  })();
+
+  var marks=load(MARK_KEY,{}) || {};
+  /* 兼容旧格式：字符串 / {c,p} → 数组 [{c,p}, ...] */
+  for(var _k in marks){
+    var _v=marks[_k];
+    if(!_v) { delete marks[_k]; continue; }
+    if(typeof _v==='string') marks[_k]=[{c:_v,p:''}];
+    else if(!(_v instanceof Array)) marks[_k]=[{c:_v.c,p:_v.p||''}];
+  }
+  /* 清掉已经删掉的分类留下的标记 */
+  (function(){
+    var known={}; cats.forEach(function(c){ known[c.id]=1; });
+    for(var k in marks){
+      marks[k]=(marks[k]||[]).filter(function(m){ return known[m.c]; });
+      if(!marks[k].length) delete marks[k];
+    }
+  })();
+  var brush = cats.length ? cats[0].id : '__erase';
+
+  /* ---------- 撤销（橡皮擦错了也能退回来） ---------- */
+  var hist=[];
+  function pushHist(){ hist.push(JSON.stringify({c:cats,m:marks})); if(hist.length>50) hist.shift(); }
+  function undo(){
+    if(!hist.length){ toast('没有可撤销的了'); return; }
+    var s=JSON.parse(hist.pop());
+    cats=s.c; marks=s.m;
+    if(brush!=='__erase' && !catById(brush)) brush = cats.length?cats[0].id:'__erase';
+    save(CAT_KEY,cats); save(MARK_KEY,marks);
+    renderCats(); repaintAll(); updateCount(); toast('已撤销');
+  }
+
+  function catById(id){ for(var i=0;i<cats.length;i++) if(cats[i].id===id) return cats[i]; return null; }
+  function markList(code){ return marks[code]||[]; }
+  function markCount(code){ return (marks[code]||[]).length; }
+  function hasMark(code,cid,part){
+    var a=marks[code]||[];
+    for(var i=0;i<a.length;i++) if(a[i].c===cid && (a[i].p||'')===(part||'')) return true;
+    return false;
+  }
+  function addMark(code,cid,part){
+    var a=marks[code]||(marks[code]=[]);
+    if(!hasMark(code,cid,part)) a.push({c:cid,p:part||''});
+  }
+  function delMark(code,cid,part){
+    var a=marks[code]; if(!a) return;
+    for(var i=a.length-1;i>=0;i--) if(a[i].c===cid && (a[i].p||'')===(part||'')) a.splice(i,1);
+    if(!a.length) delete marks[code];
+  }
+  function partArr(cat){
+    var p=cat&&cat.parts; if(!p) return null;
+    if(p.custom && p.custom.length) return p.custom;
+    return (GROUPS[p.g]||GROUPS[0]).arr;
+  }
+  function partMax(cat){ var p=cat&&cat.parts; return p? (p.max==null?12:p.max) : 0; }
+  /* 编号标签：自定义的用 parts.nums，否则 1..max */
+  function partNums(cat){
+    var p=cat&&cat.parts; if(!p) return [];
+    if(p.nums && p.nums.length) return p.nums;
+    var max=partMax(cat), out=[];
+    for(var n=1;n<=max;n++) out.push(String(n));
+    return out;
+  }
+  /* 找标签最匹配的方向（自定义方向可能是多个字） */
+  function partDirOf(cat,label){
+    var arr=partArr(cat)||[], best=-1, bestLen=0;
+    for(var i=0;i<arr.length;i++){
+      var g=arr[i];
+      if(!g){ if(best<0) best=i; continue; }
+      if(label.indexOf(g)===0 && g.length>bestLen){ best=i; bestLen=g.length; }
+    }
+    return best;
+  }
+  function partIndex(cat,label){
+    if(!label) return -1;
+    var arr=partArr(cat)||[];
+    var di=partDirOf(cat,label);
+    if(di<0) return 99999;
+    var g=arr[di]||'';
+    var rest=label.slice(g.length);
+    var nums=partNums(cat);
+    var pos=nums.indexOf(rest);
+    if(pos<0){ var v=parseInt(rest,10); pos=isNaN(v)?0:v; }
+    return di*100000+pos;
+  }
+  function toast(msg){
+    var t=document.getElementById('toast');
+    t.textContent=msg; t.className='on';
+    clearTimeout(toast._t); toast._t=setTimeout(function(){ t.className=''; },1500);
+  }
+  function paintCell(code){
+    var g=cells[code]; if(!g) return;
+    var rect=g.firstChild, a=marks[code]||[];
+    var c = a.length ? catById(a[a.length-1].c) : null;
+    rect.style.fill = c ? c.color : '';
+    var dot=g.querySelector('.cnt');
+    if(dot) dot.setAttribute('opacity', a.length>1 ? '0.85' : '0');
+  }
+  function repaintAll(){ for(var c in cells) paintCell(c); }
+  function updateCount(){
+    var n=Object.keys(marks).length;
+    mcount.textContent = n ? ('已标记 '+n+' 台') : '还没标记';
+  }
+  function renderCats(){
+    var sl=catsEl.scrollLeft;
+    catsEl.innerHTML='';
+    cats.forEach(function(c){
+      var b=document.createElement('button');
+      b.className='cat'+(brush===c.id?' on':'');
+      b.setAttribute('data-id',c.id);
+      b.style.setProperty('--c',c.color);
+      var n=0; for(var k in marks){ var a=marks[k]||[]; for(var q=0;q<a.length;q++) if(a[q].c===c.id){ n++; break; } }
+      b.innerHTML='<i></i>'+c.name+(n?' <b>'+n+'</b>':'')+(brush===c.id?'<em class="pen" data-act="edit">✎</em>':'');
+      catsEl.appendChild(b);
+    });
+    eraserBtn.className=(brush==='__erase'?'on':'');
+    /* 分类多的时候横向要滚：保持原来的滚动位置，并把选中的那个滚进可视区 */
+    catsEl.scrollLeft=sl;
+    var on=catsEl.querySelector('.cat.on');
+    if(on){
+      var l=on.offsetLeft, r=l+on.offsetWidth, vw=catsEl.clientWidth;
+      if(l<catsEl.scrollLeft) catsEl.scrollLeft=l-8;
+      else if(r>catsEl.scrollLeft+vw) catsEl.scrollLeft=r-vw+8;
+    }
+  }
+  /* 只更新标签上的数字角标，不重建标签栏（手机点起来快很多） */
+  function refreshCatBadges(){
+    var n={};
+    for(var k in marks){
+      var a=marks[k]||[];
+      for(var i=0;i<a.length;i++) n[a[i].c]=(n[a[i].c]||0)+1;
+    }
+    var els=catsEl.children;
+    for(var j=0;j<els.length;j++){
+      var b=els[j], id=b.getAttribute('data-id');
+      if(!id || id==='__add') continue;
+      var cnt=n[id]||0;
+      var old=b.querySelector('b');
+      if(cnt){
+        if(old){ old.textContent=cnt; }
+        else{
+          var nb=document.createElement('b'); nb.textContent=cnt;
+          var pen=b.querySelector('.pen');
+          b.insertBefore(document.createTextNode(' '), pen||null);
+          b.insertBefore(nb, pen||null);
+        }
+      } else if(old){
+        var prev=old.previousSibling;
+        if(prev && prev.nodeType===3 && !prev.textContent.replace(/\s/g,'')) prev.parentNode.removeChild(prev);
+        old.parentNode.removeChild(old);
+      }
+    }
+  }
+  /* 点下去立刻响应：能用 pointerdown 就用，测试/老浏览器用 click 兜底 */
+  function tap(el, fn){
+    var handled=false;
+    el.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse' && e.button!==0) return;
+      handled=true; fn(e);
+    });
+    el.addEventListener('click',function(e){ if(handled){ handled=false; return; } fn(e); });
+  }
+  renderCats(); repaintAll(); updateCount();
+
+  /* ---------- 分类编辑 ---------- */
+  /* 安卓/电脑：直接点输入框用系统键盘打字。
+     iPhone 装到主屏幕（standalone）后系统键盘弹不出来（苹果的 Bug），
+     所以留了内置汉字盘：点输入框会提示，并自动展开下面的字。 */
+  var catWrap=document.getElementById('catWrap');
+  var nameBox=document.getElementById('nameBox');
+  var isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+              (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  var iosHint=document.getElementById('iosHint');
+  var charBox=document.getElementById('charBox');
+  var charToggle=document.getElementById('charToggle');
+  var editId=null, editColor=PALETTE[0], editName='';
+  /* 汉字键盘：按类分组（iOS 主屏幕里弹不出系统键盘，只能内置）；
+     字是从车间设备群聊天记录里扒出来的常用字，要加就在对应行里加，重复的会自动跳过 */
+  var CHARSETS=[
+    {h:'动作', s:'换修加清调拆装检查试更补磨校停开关收挂刷扫拖擦整改领送盘落割移接穿填报平倒缠粘备'},
+    {h:'部件', s:'轴承油封挂钩钢筘齿轮皮带电机马达销钉簧螺栓链条瓦套环盘座综框杆头嘴阀芯针剪刀片辊梁板箱管线缆架床轮球叉垫键帽圈绳'},
+    {h:'纺机', s:'罗拉刺提花龙多臂储纬器探测压织口定长经纬纱布卷取送摆张力边撑绞废梭喷气缸主副上下'},
+    {h:'故障', s:'断缺跳污坏漏卡烧温噪音异响偏慢松脱缠堵缩双稀密路圈顿涩歪裂爆脏短干湿毛麻颤斜'},
+    {h:'电气', s:'感传编码触继熔丝灯路圈按钮保险仪表压力频闪绝缘磁电阀芯线圈短路烧'},
+    {h:'方位', s:'左右中前后上下内外号台车层段片组第一二三四五六七八九十侧墙边套主副'},
+    {h:'字母', s:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'},
+    {h:'数字', s:'0123456789'}
+  ];
+  function renderName(){
+    nameBox.value = editName || '';
+  }
+  function setCharsOpen(open){
+    charBox.hidden=!open;
+    charToggle.textContent = open ? '收起字库 ▴' : '点字拼名称 ▾';
+  }
+  charToggle.addEventListener('click',function(){ setCharsOpen(charBox.hidden); });
+  nameBox.addEventListener('input',function(){
+    editName=this.value.slice(0,10);
+    if(this.value!==editName) this.value=editName;
+  });
+  nameBox.addEventListener('focus',function(){
+    if(!isIOS) return;
+    iosHint.hidden=false;
+    setCharsOpen(true);
+    var sc=document.querySelector('#catWrap .sheetScroll');
+    if(sc) sc.scrollTop=0;
+  });
+  function renderChars(){
+    var box=document.getElementById('chgrid'); box.innerHTML='';
+    var seen={};
+    CHARSETS.forEach(function(grp){
+      var hd=document.createElement('div');
+      hd.className='chhd'; hd.textContent=grp.h;
+      box.appendChild(hd);
+      grp.s.split('').forEach(function(ch){
+        if(seen[ch]) return; seen[ch]=1;
+        var b=document.createElement('button');
+        b.textContent=ch;
+        b.onclick=function(){
+          if(editName.length>=10){ toast('最多 10 个字'); return; }
+          editName+=ch; renderName();
+        };
+        box.appendChild(b);
+      });
+    });
+  }
+  function openCat(id){
+    editId=id||null;
+    copyWrap.hidden=true;
+    var c=id?catById(id):null;
+    editName = c?c.name:'';
+    editColor = c?c.color:PALETTE[cats.length % PALETTE.length];
+    editParts = (c&&c.parts) ? {g:c.parts.g,max:c.parts.max,types:c.parts.types||null,
+                                custom:(c.parts.custom&&c.parts.custom.length)?c.parts.custom.slice():null,
+                                nums:(c.parts.nums&&c.parts.nums.length)?c.parts.nums.slice():null,
+                                customMax:!!(c.parts.nums&&c.parts.nums.length)||(c.parts.max!=null && MAXS.indexOf(c.parts.max)<0)} : null;
+    var _ex=(c&&c.parts)?c.parts.extra:null;
+    editExtra = _ex ? {g:_ex.g,max:_ex.max,
+                       custom:(_ex.custom&&_ex.custom.length)?_ex.custom.slice():null,
+                       nums:(_ex.nums&&_ex.nums.length)?_ex.nums.slice():null,
+                       customMax:!!(_ex.nums&&_ex.nums.length)||(_ex.max!=null && MAXS.indexOf(_ex.max)<0)} : null;
+    document.getElementById('catTitle').textContent = c?'编辑分类':'新增分类';
+    document.getElementById('catDel').style.display = c?'':'none';
+    document.getElementById('catReset').hidden = !!c;
+    setCharsOpen(false); iosHint.hidden=true;
+    renderName(); renderChars(); renderSwatches(); renderPartCfg();
+    catWrap.hidden=false;
+  }
+  var editParts=null, editExtra=null;
+  var needPartsEl=document.getElementById('needParts');
+  var partCfgEl=document.getElementById('partCfg');
+  var groupRow=document.getElementById('groupRow'), maxRow=document.getElementById('maxRow');
+  var groupCustom=document.getElementById('groupCustom'), maxCustom=document.getElementById('maxCustom');
+  var dirInput=document.getElementById('dirInput'), dirOk=document.getElementById('dirOk');
+  var dirChips=document.getElementById('dirChips');
+  var numInput=document.getElementById('numInput'), numOk=document.getElementById('numOk');
+  var needExtraEl=document.getElementById('needExtra'), extraCfgEl=document.getElementById('extraCfg');
+  var groupRow2=document.getElementById('groupRow2'), maxRow2=document.getElementById('maxRow2');
+  var groupCustom2=document.getElementById('groupCustom2'), maxCustom2=document.getElementById('maxCustom2');
+  var dirInput2=document.getElementById('dirInput2'), dirOk2=document.getElementById('dirOk2');
+  var dirChips2=document.getElementById('dirChips2');
+  var numInput2=document.getElementById('numInput2'), numOk2=document.getElementById('numOk2');
+  function newPartsCfg(){ return {g:0,max:12,custom:null,nums:null,customMax:false}; }
+  function groupIsCustom(cfg){ return !!(cfg && cfg.custom && cfg.custom.length); }
+  /* 把“左 中 右”或“1-12”或“A B 甲 乙”解析成标签数组 */
+  function parseLabels(str, maxCount, maxLen){
+    str=(str||'').trim();
+    if(!str) return [];
+    var m=/^(\d+)\s*[-~到至]\s*(\d+)$/.exec(str);
+    if(m){
+      var a=parseInt(m[1],10), b=parseInt(m[2],10);
+      if(isNaN(a)||isNaN(b)) return [];
+      if(b<a){ var t=a; a=b; b=t; }
+      if(b-a>98) b=a+98;
+      var out=[];
+      for(var i=a;i<=b;i++) out.push(String(i));
+      return out;
+    }
+    var parts=str.split(/[\s,，、;；\/]+/).filter(function(x){ return x; });
+    parts=parts.map(function(x){ return x.slice(0,maxLen||4); });
+    if(maxCount) parts=parts.slice(0,maxCount);
+    return parts;
+  }
+  var U1={groupRow:groupRow,groupCustom:groupCustom,dirInput:dirInput,dirChips:dirChips,
+          maxRow:maxRow,maxCustom:maxCustom,numInput:numInput,refresh:function(){ renderPartCfg(); }};
+  var U2={groupRow:groupRow2,groupCustom:groupCustom2,dirInput:dirInput2,dirChips:dirChips2,
+          maxRow:maxRow2,maxCustom:maxCustom2,numInput:numInput2,refresh:function(){ renderPartCfg(); }};
+  function renderCfgBlock(cfg, U){
+    if(!cfg) return;
+    var isCustom=groupIsCustom(cfg);
+    U.groupRow.innerHTML='';
+    GROUPS.forEach(function(g,idx){
+      var b=document.createElement('button');
+      b.className='optchip'+((!isCustom && cfg.g===idx)?' on':'');
+      b.textContent=g.name;
+      b.onclick=function(){ cfg.custom=null; cfg.g=idx; U.refresh(); };
+      U.groupRow.appendChild(b);
+    });
+    var cb=document.createElement('button');
+    cb.className='optchip'+(isCustom?' on':'');
+    cb.textContent='自定义';
+    cb.onclick=function(){
+      if(!groupIsCustom(cfg)) cfg.custom=['左','中','右'];
+      U.refresh();
+    };
+    U.groupRow.appendChild(cb);
+    U.groupCustom.hidden=!isCustom;
+    if(isCustom){
+      U.dirInput.value=cfg.custom.join(' ');
+      U.dirChips.innerHTML='';
+      CUSTOM_DIRS.forEach(function(d){
+        var b=document.createElement('button');
+        b.textContent=d;
+        if(cfg.custom.indexOf(d)>=0) b.className='on';
+        b.onclick=function(){
+          var i=cfg.custom.indexOf(d);
+          if(i>=0){ if(cfg.custom.length<=1){ toast('至少留一个方向'); return; } cfg.custom.splice(i,1); }
+          else { if(cfg.custom.length>=16){ toast('最多 16 个方向'); return; } cfg.custom.push(d); }
+          U.refresh();
+        };
+        U.dirChips.appendChild(b);
+      });
+    }
+    var isCustomMax=!!cfg.customMax || (cfg.max!=null && MAXS.indexOf(cfg.max)<0);
+    U.maxRow.innerHTML='';
+    MAXS.forEach(function(mx){
+      var b=document.createElement('button');
+      b.className='optchip'+((!isCustomMax && cfg.max===mx)?' on':'');
+      b.textContent=mx?('编号到 '+mx):'不编号（只选方向）';
+      b.onclick=function(){ cfg.customMax=false; cfg.nums=null; cfg.max=mx; U.refresh(); };
+      U.maxRow.appendChild(b);
+    });
+    var mb=document.createElement('button');
+    mb.className='optchip'+(isCustomMax?' on':'');
+    mb.textContent='自定义';
+    mb.onclick=function(){
+      cfg.customMax=true;
+      if(!cfg.nums || !cfg.nums.length) cfg.nums=parseLabels('1-'+(cfg.max||12));
+      U.refresh();
+    };
+    U.maxRow.appendChild(mb);
+    U.maxCustom.hidden=!isCustomMax;
+    if(isCustomMax) U.numInput.value=(cfg.nums&&cfg.nums.length)?cfg.nums.join(' '):('1-'+(cfg.max||12));
+  }
+  function renderPartCfg(){
+    needPartsEl.checked=!!editParts;
+    partCfgEl.style.display=editParts?'':'none';
+    if(!editParts){ editExtra=null; return; }
+    renderCfgBlock(editParts,U1);
+    needExtraEl.checked=!!editExtra;
+    extraCfgEl.style.display=editExtra?'':'none';
+    if(editExtra) renderCfgBlock(editExtra,U2);
+  }
+  dirOk.onclick=function(){
+    if(!editParts) return;
+    var arr=parseLabels(dirInput.value,16,8);
+    if(!arr.length){ toast('方向至少写一个，比如：左 中 右'); return; }
+    editParts.custom=arr; renderPartCfg(); toast('方向：'+arr.join('/')+'（共 '+arr.length+' 个）');
+  };
+  dirOk2.onclick=function(){
+    if(!editExtra) return;
+    var arr=parseLabels(dirInput2.value,16,8);
+    if(!arr.length){ toast('方向至少写一个，比如：上 下'); return; }
+    editExtra.custom=arr; renderPartCfg(); toast('第二组方向：'+arr.join('/')+'（共 '+arr.length+' 个）');
+  };
+  numOk.onclick=function(){
+    if(!editParts) return;
+    var arr=parseLabels(numInput.value,99,6);
+    if(!arr.length){ toast('编号至少写一个，比如：1-12'); return; }
+    editParts.customMax=true; editParts.nums=arr; editParts.max=arr.length;
+    renderPartCfg(); toast('编号：共 '+arr.length+' 个');
+  };
+  numOk2.onclick=function(){
+    if(!editExtra) return;
+    var arr=parseLabels(numInput2.value,99,6);
+    if(!arr.length){ toast('编号至少写一个，比如：1-12'); return; }
+    editExtra.customMax=true; editExtra.nums=arr; editExtra.max=arr.length;
+    renderPartCfg(); toast('第二组编号：共 '+arr.length+' 个');
+  };
+  needExtraEl.onchange=function(){
+    editExtra = needExtraEl.checked ? (editExtra||newPartsCfg()) : null;
+    renderPartCfg();
+  };
+  needPartsEl.onchange=function(){
+    editParts = needPartsEl.checked ? (editParts||newPartsCfg()) : null;
+    if(!needPartsEl.checked) editExtra=null;
+    renderPartCfg();
+  };
+  function closeCat(){ catWrap.hidden=true; }
+  document.getElementById('catBack').onclick=function(){
+    editName=editName.slice(0,-1); renderName();
+  };
+  document.getElementById('catClear').onclick=function(){
+    editName=''; renderName();
+  };
+  function renderSwatches(){
+    var box=document.getElementById('swatches'); box.innerHTML='';
+    PALETTE.forEach(function(col){
+      var b=document.createElement('button');
+      b.style.background=col;
+      if(col===editColor) b.className='on';
+      b.onclick=function(){ editColor=col; renderSwatches(); };
+      box.appendChild(b);
+    });
+  }
+  document.getElementById('catSave').onclick=function(){
+    editName=(nameBox.value||editName||'');
+    var name=(editName||'').trim();
+    if(!name){ toast('先输入名称，或用下面的字拼一个'); return; }
+    var partsCfg = editParts ? {g:editParts.g, max:editParts.max} : null;
+    if(partsCfg){
+      if(editParts.types) partsCfg.types=editParts.types;
+      if(editParts.custom && editParts.custom.length) partsCfg.custom=editParts.custom.slice();
+      if(editParts.customMax && editParts.nums && editParts.nums.length){ partsCfg.nums=editParts.nums.slice(); partsCfg.max=editParts.nums.length; }
+      if(editExtra){
+        partsCfg.extra={g:editExtra.g,max:editExtra.max};
+        if(editExtra.custom && editExtra.custom.length) partsCfg.extra.custom=editExtra.custom.slice();
+        if(editExtra.customMax && editExtra.nums && editExtra.nums.length){
+          partsCfg.extra.nums=editExtra.nums.slice(); partsCfg.extra.max=editExtra.nums.length;
+        }
+      }
+    }
+    if(editId){ var c=catById(editId); if(c){ c.name=name; c.color=editColor; c.parts=partsCfg; } }
+    else {
+      var id='c'+(Date.now()%100000);
+      cats.push({id:id,name:name,color:editColor,parts:partsCfg});
+      brush=id;
+    }
+    save(CAT_KEY,cats);
+    closeCat();
+    renderCats(); repaintAll(); updateCount();
+    toast('已保存：'+name);
+  };
+  document.getElementById('catCancel').onclick=function(){ closeCat(); };
+  document.getElementById('catDel').onclick=function(){
+    if(!editId) return;
+    if(!confirm('删除这个分类？已经标成它的台位也会一起清除。')) return;
+    pushHist();
+    cats=cats.filter(function(c){ return c.id!==editId; });
+    for(var k in marks){
+      var a0=(marks[k]||[]).filter(function(m){ return m.c!==editId; });
+      if(a0.length) marks[k]=a0; else delete marks[k];
+    }
+    if(brush===editId) brush = cats.length?cats[0].id:'__erase';
+    save(CAT_KEY,cats); save(MARK_KEY,marks);
+    closeCat();
+    renderCats(); repaintAll(); updateCount();
+  };
+  /* 一键恢复成预置的 5 个标签（想清掉自己加的一大堆标签时用） */
+  document.getElementById('catReset').onclick=function(){
+    if(!confirm('把标签恢复成预置的 5 个？\n现在属于其他标签的标记会被清掉（可撤销）。')) return;
+    pushHist();
+    cats=JSON.parse(JSON.stringify(DEFAULT_CATS));
+    var known={}; cats.forEach(function(c){ known[c.id]=1; });
+    for(var k in marks){
+      var a0=(marks[k]||[]).filter(function(m){ return known[m.c]; });
+      if(a0.length) marks[k]=a0; else delete marks[k];
+    }
+    brush=cats.length?cats[0].id:'__erase';
+    save(CAT_KEY,cats); save(MARK_KEY,marks);
+    closeCat();
+    renderCats(); repaintAll(); updateCount();
+    toast('已恢复预置标签（可撤销）');
+  };
+  catsEl.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.cat'):null; if(!b) return;
+    var id=b.getAttribute('data-id');
+    if(e.target.getAttribute && e.target.getAttribute('data-act')==='edit'){ openCat(id); return; }
+    brush=id; renderCats();
+  });
+  document.getElementById('addBtn').onclick=function(){ openCat(null); };
+  eraserBtn.addEventListener('click',function(){
+    brush='__erase'; renderCats();
+    toast('橡皮已开：点台位格子，擦掉那台车的全部标记');
+  });
+  document.getElementById('undoBtn').addEventListener('click',undo);
+  var lpTimer=null;
+  catsEl.addEventListener('pointerdown',function(e){
+    var b=e.target.closest?e.target.closest('.cat'):null; if(!b) return;
+    var id=b.getAttribute('data-id');
+    if(!id) return;
+    lpTimer=setTimeout(function(){ openCat(id); },600);
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+    catsEl.addEventListener(ev,function(){ clearTimeout(lpTimer); });
+  });
+
+  /* ---------- 涂色 / 选部位（点哪个记哪个，按点击顺序拼成一条记录） ---------- */
+  var partWrap=document.getElementById('partWrap');
+  var partSheet=partWrap.querySelector('.sheet');
+  var partTitle=document.getElementById('partTitle');
+  var partRecBtn=document.getElementById('partRecord');
+  var lane2El=document.getElementById('lane2');
+  var partStat=document.getElementById('partStat');
+  function partTypes(cat){ var p=cat&&cat.parts; return (p&&p.types&&p.types.length)?p.types:null; }
+  function partsDirs(p){
+    if(!p) return [];
+    if(p.custom && p.custom.length) return p.custom.slice();
+    return (GROUPS[p.g]||GROUPS[0]).arr.slice();
+  }
+  function partsNums(p){
+    if(p && p.nums && p.nums.length) return p.nums.slice();
+    var mx=(p&&p.max!=null)?p.max:12, out=[];
+    for(var i=1;i<=mx;i++) out.push(String(i));
+    return out;
+  }
+  var partCode=null, partCat=null, partDirty=false, partRecords=[];
+  var tokens=[], tokenSeq=0;
+  var rowEls=[], rowLabels=[];
+  function hasExtra(){ return !!(partCat && partCat.parts && partCat.parts.extra); }
+  function buildRows(){
+    var p=partCat&&partCat.parts;
+    rowEls=[document.getElementById('pgroups'), document.getElementById('pnums'),
+            document.getElementById('pgroups2'), document.getElementById('pnums2'),
+            document.getElementById('ptypes')];
+    rowLabels=[[],[],[],[],[]];
+    if(!p) return;
+    rowLabels[0]=partsDirs(p);
+    rowLabels[1]=partsNums(p);
+    if(p.extra){ rowLabels[2]=partsDirs(p.extra); rowLabels[3]=partsNums(p.extra); }
+    rowLabels[4]=partTypes(partCat)||[];
+  }
+  function tokenOf(key){
+    for(var i=0;i<tokens.length;i++) if(tokens[i].key===key) return tokens[i];
+    return null;
+  }
+  function updateRowOn(){
+    for(var ri=0;ri<rowEls.length;ri++){
+      var el=rowEls[ri]; if(!el) continue;
+      var btns=el.querySelectorAll('button');
+      for(var j=0;j<btns.length;j++){
+        var lb=btns[j].textContent;
+        btns[j].className=tokenOf(ri+'|'+lb)?'on':'';
+      }
+    }
+  }
+  function toggleToken(ri,label){
+    var key=ri+'|'+label, i=-1;
+    for(var k=0;k<tokens.length;k++) if(tokens[k].key===key){ i=k; break; }
+    if(i>=0) tokens.splice(i,1);
+    else tokens.push({key:key,label:label,seq:++tokenSeq});
+    updateRowOn(); renderPartStat(); updateGates();
+  }
+  function recordText(){
+    return tokens.slice().sort(function(a,b){ return a.seq-b.seq; })
+                 .map(function(t){ return t.label; }).join('');
+  }
+  function renderRows(){
+    for(var ri=0;ri<rowEls.length;ri++){
+      var el=rowEls[ri]; if(!el) continue;
+      var labels=rowLabels[ri]||[];
+      if((ri===2||ri===3) && !hasExtra()){ el.innerHTML=''; continue; }
+      el.innerHTML='';
+      if(ri===4){
+        if(!labels.length){ el.style.display='none'; continue; }
+        el.style.display='';
+        var hint=document.createElement('span'); hint.textContent='型号'; el.appendChild(hint);
+      }
+      (function(ri){
+        labels.forEach(function(lb){
+          var b=document.createElement('button');
+          b.textContent=lb;
+          if(tokenOf(ri+'|'+lb)) b.className='on';
+          tap(b,function(){ toggleToken(ri,lb); });
+          el.appendChild(b);
+        });
+      })(ri);
+    }
+  }
+  function renderPartStat(){
+    if(!partCat){ partStat.textContent=''; return; }
+    var html='<i style="background:'+partCat.color+'"></i>';
+    if(partRecords.length) html+='已记录：'+partRecords.join('、');
+    else html+='还没有记录：点下面的标签，再点 ↑ 记录';
+    if(tokens.length) html+='<br><span class="draft">本次点击：'+recordText()+'</span>';
+    partStat.className=partRecords.length?'partstat':'partstat empty';
+    partStat.innerHTML=html;
+  }
+  function updateGates(){ partRecBtn.className=tokens.length?'':'dim'; }
+  var _saveTimer=null;
+  function flushSave(){
+    if(_saveTimer){ clearTimeout(_saveTimer); _saveTimer=null; }
+    save(MARK_KEY,marks);
+  }
+  function writeMarksFromRecords(){
+    var keep=(marks[partCode]||[]).filter(function(m){ return m.c!==partCat.id; });
+    partRecords.forEach(function(full){ keep.push({c:partCat.id,p:full}); });
+    if(keep.length) marks[partCode]=keep; else delete marks[partCode];
+    paintCell(partCode);
+  }
+  function resetTokens(){ tokens=[]; tokenSeq=0; updateRowOn(); updateGates(); }
+  function commitPart(){
+    if(!tokens.length){ toast('先点要记的标签，再点 ↑ 记录'); return; }
+    if(!partDirty){ pushHist(); partDirty=true; }
+    var rec=recordText(), added=false;
+    if(partRecords.indexOf(rec)<0){ partRecords.push(rec); added=true; }
+    writeMarksFromRecords();
+    flushSave(); updateCount(); refreshCatBadges(); resetTokens(); renderPartStat();
+    toast(added?('已记录：'+rec):'这一条之前就记过了');
+  }
+  function keepCellVisible(code){
+    var g=cells[code]; if(!g) return;
+    var sb=partSheet.getBoundingClientRect();
+    var cb=g.getBoundingClientRect();
+    var limit=sb.top;
+    if(cb.bottom>limit-10 || cb.top<60){
+      var delta=(cb.top+cb.height/2)-(limit/2+30);
+      wrap.scrollTop+=delta;
+    }
+  }
+  function openPart(code,cat){
+    partCode=code; partCat=cat; partDirty=false; partRecords=[]; tokens=[]; tokenSeq=0;
+    partTitle.textContent = code.slice(1)+' · '+cat.name+'（点哪个记哪个）';
+    var extra=(cat.parts&&cat.parts.extra)?cat.parts.extra:null;
+    lane2El.hidden=!extra;
+    buildRows();
+    (marks[code]||[]).forEach(function(m){
+      if(m.c!==cat.id || !m.p) return;
+      if(partRecords.indexOf(m.p)<0) partRecords.push(m.p);
+    });
+    var total=rowLabels[0].length+rowLabels[1].length+(extra?(rowLabels[2].length+rowLabels[3].length):0);
+    partSheet.className='sheet'+((extra||total>22)?' compact':'');
+    renderRows(); renderPartStat(); updateGates();
+    copyWrap.hidden=true; catWrap.hidden=true;    partWrap.hidden=false;
+    setTimeout(function(){ keepCellVisible(code); },30);
+  }
+  document.getElementById('partRecord').onclick=commitPart;
+  function cancelPart(){
+    if(_saveTimer){ clearTimeout(_saveTimer); _saveTimer=null; }
+    if(partDirty && hist.length){
+      var s=JSON.parse(hist.pop());
+      cats=s.c; marks=s.m;
+      if(brush!=='__erase' && !catById(brush)) brush=cats.length?cats[0].id:'__erase';
+      save(CAT_KEY,cats); save(MARK_KEY,marks);
+      renderCats(); repaintAll(); updateCount();
+      toast('已取消这次记录');
+    }
+    partWrap.hidden=true;
+  }
+  document.getElementById('partCancel2').onclick=cancelPart;
+  function finishPart(){
+    if(tokens.length) commitPart();
+    flushSave(); refreshCatBadges(); partWrap.hidden=true;
+  }
+  document.getElementById('partDone').onclick=finishPart;
+  partWrap.addEventListener('click',function(e){ if(e.target===partWrap) finishPart(); });
+  window.addEventListener('pagehide',flushSave);
+  document.addEventListener('visibilitychange',function(){ if(document.hidden) flushSave(); });
+
+  chart.addEventListener('click',function(e){
+    var g=e.target&&e.target.closest?e.target.closest('.pos'):null; if(!g) return;
+    var code=g.getAttribute('data-code');
+    if(brush==='__erase'){ pushHist(); delete marks[code]; }
+    else {
+      var cat=catById(brush);
+      if(cat && cat.parts){ openPart(code,cat); return; }
+      pushHist();
+      if(hasMark(code,brush,'')) delMark(code,brush,'');
+      else addMark(code,brush,'');
+    }
+    paintCell(code); save(MARK_KEY,marks); updateCount(); refreshCatBadges();
+  });
+
+  /* ---------- 清空 ---------- */
+  document.getElementById('clrBtn').onclick=function(){
+    if(!Object.keys(marks).length){ toast('还没有标记'); return; }
+    if(!confirm('清空全部标记？')) return;
+    pushHist();
+    marks={}; save(MARK_KEY,marks); repaintAll(); updateCount(); renderCats(); toast('已清空（可以按「撤」退回）');
+  };
+
+  /* ---------- 生成清单 ---------- */
+  function catOrder(cid){ for(var i=0;i<cats.length;i++) if(cats[i].id===cid) return i; return 99; }
+  /* 部位写法换成 WPS 表里的说法：中6四孔 → 中间第6片四孔 */
+  function wpsPart(p){
+    var d={'左':'左边','中':'中间','右':'右边','上':'上','下':'下','前':'前','后':'后'};
+    var m=/^([左中右上下前后])(\d*)(.*)$/.exec(p||'');
+    if(!m) return p||'';
+    return (d[m[1]]||m[1]) + (m[2]?('第'+m[2]+'片'):'') + (m[3]||'');
+  }
+  function buildText(fmt){
+    function num(x){ return parseInt(x.slice(1),10); }
+    var lines=[];
+    if(fmt==='wps'){
+      /* 一行一条：车号 / 时间 / 干了什么 / 名字；空的那列不输出，方便一行一行粘 */
+      var date=(wpsDate.value||'').trim();
+      var what=(wpsWhat.value||'').trim();
+      var who=(wpsWho.value||'').trim();
+      var rows=[];
+      function pushRow(n, order, content){
+        var cols=[String(n), date, content, who];
+        while(cols.length>1 && cols[cols.length-1]==='') cols.pop();
+        rows.push({n:n, o:order, line:cols.join('\t')});
+      }
+      codes.forEach(function(code){
+        var a=marks[code]||[]; if(!a.length) return;
+        if(what){ pushRow(num(code), 0, what); return; }
+        var byCat={}, order=[];
+        a.forEach(function(m){
+          if(!byCat[m.c]){ byCat[m.c]=[]; order.push(m.c); }
+          if(m.p) byCat[m.c].push(wpsPart(m.p));
+        });
+        order.sort(function(x,y){ return catOrder(x)-catOrder(y); });
+        order.forEach(function(cid){
+          var c=catById(cid); if(!c) return;
+          var content=c.name+(byCat[cid].length?(' '+byCat[cid].join('、')):'');
+          pushRow(num(code), catOrder(cid), content);
+        });
+      });
+      rows.sort(function(x,y){ return (x.n-y.n)||(x.o-y.o); });
+      return rows.map(function(r){ return r.line; }).join('\n');
+    }
+    if(fmt==='cat'){
+      cats.forEach(function(c){
+        var items=[];
+        codes.forEach(function(code){
+          var a=marks[code]||[], parts=[], has=false;
+          for(var i=0;i<a.length;i++){
+            if(a[i].c!==c.id) continue;
+            has=true; if(a[i].p) parts.push(a[i].p);
+          }
+          if(has) items.push({code:code, parts:parts});
+        });
+        if(!items.length) return;
+        items.sort(function(x,y){ return num(x.code)-num(y.code); });
+        var seg=items.map(function(it){
+          it.parts.sort(function(x,y){ return partIndex(c,x)-partIndex(c,y); });
+          return String(num(it.code)) + (it.parts.length?('('+it.parts.join('、')+')'):'');
+        }).join('、');
+        lines.push(c.name+'：'+seg);
+      });
+    } else {
+      codes.forEach(function(code){
+        var a=marks[code]; if(!a||!a.length) return;
+        var byCat={}, order=[];
+        a.forEach(function(m){
+          if(!byCat[m.c]){ byCat[m.c]={parts:[], cat:catById(m.c)}; order.push(m.c); }
+          if(m.p) byCat[m.c].parts.push(m.p);
+        });
+        order.sort(function(x,y){ return catOrder(x)-catOrder(y); });
+        var segs=order.map(function(cid){
+          var g=byCat[cid];
+          g.parts.sort(function(x,y){ return partIndex(g.cat,x)-partIndex(g.cat,y); });
+          var _sep=(g.cat&&g.cat.parts&&g.cat.parts.types)?'、':'';
+          return (g.cat?g.cat.name:'?') + g.parts.join(_sep);
+        });
+        lines.push(String(num(code))+' '+segs.join(' '));
+      });
+    }
+    return lines.join('\n');
+  }
+  var copyFmt='loom';
+  var copyWrap=document.getElementById('copyWrap'), out=document.getElementById('out');
+  var WPS_KEY='ww4_wps_v1';
+  var wpsOpts=document.getElementById('wpsOpts');
+  var wpsDate=document.getElementById('wpsDate'), wpsWhat=document.getElementById('wpsWhat'),
+      wpsWho=document.getElementById('wpsWho'), wpsHint=document.getElementById('wpsHint');
+  (function(){
+    var d=new Date();
+    wpsDate.value=d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate();
+    var saved=load(WPS_KEY,{});
+    if(saved&&saved.date) wpsDate.value=saved.date;
+    if(saved&&saved.what) wpsWhat.value=saved.what;
+    if(saved&&saved.who) wpsWho.value=saved.who;
+  })();
+  function saveWps(){ save(WPS_KEY,{date:wpsDate.value,what:wpsWhat.value,who:wpsWho.value}); }
+  function refreshCopy(){ out.value=buildText(copyFmt); }
+  function setFmt(f){
+    copyFmt=f;
+    var bs=document.querySelectorAll('#fmtRow button');
+    for(var i=0;i<bs.length;i++) bs[i].className=(bs[i].getAttribute('data-f')===f)?'on':'';
+    wpsOpts.hidden=(f!=='wps');
+    wpsHint.hidden=(f!=='wps');
+    refreshCopy();
+  }
+  document.getElementById('fmtRow').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('button'):null; if(!b) return;
+    setFmt(b.getAttribute('data-f'));
+  });
+  [wpsDate,wpsWhat,wpsWho].forEach(function(el){
+    el.addEventListener('input',function(){ saveWps(); if(copyFmt==='wps') refreshCopy(); });
+  });
+  function openCopySheet(fmt){
+    var f=fmt||copyFmt;
+    /* 先看有没有内容，没内容就只提示，别把「复制清单」的格式悄悄改成 WPS */
+    if(!buildText(f)){ toast('先点格子标记几台车'); return; }
+    setFmt(f);
+    closeCat();
+    copyWrap.hidden=false;
+  }
+  document.getElementById('copyBtn').onclick=function(){ openCopySheet(null); };
+  document.getElementById('wpsBtn').onclick=function(){ openCopySheet('wps'); };
+  document.getElementById('closeCopy').onclick=function(){ copyWrap.hidden=true; };
+  function fallbackCopy(t){
+    out.focus(); out.select(); out.setSelectionRange(0, t.length);
+    try{ return document.execCommand('copy'); }catch(e){ return false; }
+  }
+  function copyText(t, okMsg){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ toast(okMsg); },
+        function(){ fallbackCopy(t) ? toast(okMsg) : toast('请长按文字手动复制'); });
+    } else {
+      fallbackCopy(t) ? toast(okMsg) : toast('请长按文字手动复制');
+    }
+  }
+  document.getElementById('doCopy').onclick=function(){
+    copyText(out.value,'已复制，去粘贴');
+  };
+  document.getElementById('doShare').onclick=function(){
+    var t=out.value;
+    if(navigator.share){ navigator.share({text:t}).catch(function(){}); }
+    else { toast('这台设备不支持分享，用复制'); }
+  };
+  [copyWrap].forEach(function(w){ w.addEventListener('click',function(e){ if(e.target===w) w.hidden=true; }); });
+
+  /* ---------- 缩放 ---------- */
+  var zoom = (window.innerHeight > window.innerWidth) ? 1.6 : 1;
+  function applyZoom(){ chart.style.width=(zoom*100)+'%'; }
+  function setZoom(z){ zoom=Math.min(5,Math.max(1,z)); applyZoom(); }
+  document.getElementById('zi').onclick=function(){ setZoom(zoom+0.25); };
+  document.getElementById('zo').onclick=function(){ setZoom(zoom-0.25); };
+  document.getElementById('zfit').onclick=function(){ setZoom(1); };
+  applyZoom();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
